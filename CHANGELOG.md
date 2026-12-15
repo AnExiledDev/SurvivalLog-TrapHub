@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.9
+
+- Bait you locked in your bag is never used.
+- Made for Survival Log 1.1.22650.
+
 ## 0.6.8
 
 - If `trap-hub.json` can't be read, the Trap Hub window now says so. Before, it showed one "Any universal bait" preset, as if your presets were gone.

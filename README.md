@@ -12,7 +12,7 @@ Press **Check traps** in the game's Home Traps list to check every trap. It coll
 - **In the game's trap list**: the Home Traps list in the HUD gets three new controls. The Check traps button shows what the check will collect, bait and skip when you hover over it. The Re-bait traps button baits every trap that has no bait without collecting anything, and its tip shows the bait each room's traps get. The Re-bait box turns refilling emptied traps on or off. Each trap in the list shows its bait, its catch and the catches it has left, and a line at the top counts what needs doing, with a link to the window.
 - **Bait presets**: a preset is an ordered list of baits, so when one runs out the next one is used. Each step can keep some back, for example always keep at least 3 meat. If every step has run out, the preset can fall back to any allowed universal bait.
 - **Per trap or per type**: each trap type has a default preset, and any trap can have its own. A preset picked for one trap is kept per save.
-- **Where bait comes from**: bag only, or bag first and then home storage. You can also use the food closest to spoiling first.
+- **Where bait comes from**: bag only, or bag first and then home storage. You can also use the food closest to spoiling first. Bait you locked in your bag is never used.
 - **Auto re-bait**: a preset can bait its empty traps without you walking to them. Set it to Off, On my floor or Always.
 - **Allowed bait**: Trap Hub only puts bait you allow in your traps. Everything starts blocked. Allow baits one at a time, or every bait the filter shows. Quick picks allow every bait in your presets, or every universal bait you own, in one press. Each bait shows what it attracts, which traps take it and which presets use it.
 - **Catch odds**: each trap shows what it is likely to catch with the bait it holds or would get. The odds use the game's catch rates, including room and talent bonuses.
@@ -25,7 +25,7 @@ Trap Hub does everything Trapline does, so install only one of them.
 
 ## Requirements
 
-- Survival Log 1.1.21671. The mod is built for this version, and a game update can break it until the mod is updated.
+- Survival Log 1.1.22650. The mod is built for this version, and a game update can break it until the mod is updated.
 - The [BepInEx Pack for Survival Log](https://www.nexusmods.com/survivallog/mods/12), the BepInEx 6 (IL2CPP) build for the game.
 - [Exiled's Toolkit](https://github.com/AnExiledDev/SurvivalLog-ExiledToolkit) 0.19.0 or newer. Trap Hub does not load without it. The Toolkit does several things for Trap Hub:
   - It turns off Trap Hub's keys while you type.

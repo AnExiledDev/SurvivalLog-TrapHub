@@ -306,6 +306,7 @@ internal sealed class GameTraps : ITrapGame
     /// <summary>
     /// The bait the player can reach: their bag and every home storage the game counts for building costs. Storage the
     /// game keeps out of that pool (a trap's own store, set-apart chests) is skipped, as the game's bait list skips it.
+    /// Bait the player locked in the bag is skipped too, as the game's bulk actions skip locked items.
     /// </summary>
     private List<BaitUnit> ReadStock(ItemManager? items, TrapCatalog catalog, long roleId, int hourNow)
     {
@@ -316,7 +317,7 @@ internal sealed class GameTraps : ITrapGame
         {
             var item = available[i];
 
-            if (item == null || item.ItemCount <= 0 || !catalog.Baits.ContainsKey(item.ItemConfigId)) continue;
+            if (item == null || item.ItemCount <= 0 || item.Locked || !catalog.Baits.ContainsKey(item.ItemConfigId)) continue;
             if (item.OwnerId != roleId && ItemManager.IsExcludedFromCostPool(item.OwnerId)) continue;
 
             stock.Add(new BaitUnit(item.InstanceId, item.ItemConfigId, item.ItemCount, item.OwnerId == roleId, BaitUnit.HoursLeftAt(item.StartTime, item.TimeLeft, hourNow)));
