@@ -237,7 +237,7 @@ internal sealed class GameTraps : ITrapGame
 
             try
             {
-                found.Add(ReadTrap(config, actions, catalog, trap, roleId));
+                found.Add(ReadTrap(config, traps, actions, catalog, trap, roleId));
             }
             catch (Exception ex)
             {
@@ -248,7 +248,7 @@ internal sealed class GameTraps : ITrapGame
         return found;
     }
 
-    private Trap ReadTrap(ConfigManager config, ActionManager? actions, TrapCatalog catalog, PlacedTrap trap, long roleId)
+    private Trap ReadTrap(ConfigManager config, TrapManager traps, ActionManager? actions, TrapCatalog catalog, PlacedTrap trap, long roleId)
     {
         var slotName = trap.SlotNodeName ?? "";
         var slot = _slots.TryGetValue(slotName, out var known) ? known : (Map: Floors.GroundMap, Room: 0);
@@ -260,7 +260,7 @@ internal sealed class GameTraps : ITrapGame
             slot.Room,
             Floors.Level(slot.Map),
             SlotPosition(config, slotName),
-            StateOf(trap),
+            TrapStates.FromHud(traps.GetTrapHudStatus(trap)),
             trap.HasPrey ? trap.PreyItemConfigId : 0,
             trap.BaitItemConfigId,
             hasStore ? TrapManager.GetStoreItemCount(trap) : 0,
@@ -294,14 +294,6 @@ internal sealed class GameTraps : ITrapGame
 
         return spot;
     }
-
-    private static TrapState StateOf(PlacedTrap trap) => TrapManager.GetTrapHudStatus(trap) switch
-    {
-        1 => TrapState.Prey,
-        2 => TrapState.NoBait,
-        3 => TrapState.Halted,
-        _ => TrapState.Armed,
-    };
 
     /// <summary>
     /// The bait the player can reach: their bag and every home storage the game counts for building costs. Storage the

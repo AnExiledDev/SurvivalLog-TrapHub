@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.10
+
+- When a pet is on its way to collect a catch, Trap Hub still shows the catch in that trap.
+- Made for Survival Log 1.2.24311.
+
 ## 0.6.9
 
 - Bait you locked in your bag is never used.

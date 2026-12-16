@@ -12,6 +12,21 @@ public enum TrapState
     Halted = 3,
 }
 
+public static class TrapStates
+{
+    /// <summary>
+    /// The state for the number TrapManager.GetTrapHudStatus gives a trap. 4 means a pet has claimed the catch and is
+    /// on its way; the prey is still in the trap until it arrives, so it shows as prey.
+    /// </summary>
+    public static TrapState FromHud(int status) => status switch
+    {
+        1 or 4 => TrapState.Prey,
+        2 => TrapState.NoBait,
+        3 => TrapState.Halted,
+        _ => TrapState.Armed,
+    };
+}
+
 /// <summary>The four kinds of bait the game names in each bait's effect line.</summary>
 public enum BaitKind
 {
