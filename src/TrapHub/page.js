@@ -1875,7 +1875,8 @@
     // The game's English for a baited trap waiting for prey reads as a battle term; Chinese and other words are left as they are.
     if (vue && String(vue.i18n_trapStatusArmed || '').trim().toLowerCase() === GAME_ARMED_EN) vue.i18n_trapStatusArmed = say('stArmed');
 
-    panel.classList.add(TRAP_PANEL_CLASS);
+    // Only when it is missing: classList.add writes the attribute even when the class is already there.
+    if (!panel.classList.contains(TRAP_PANEL_CLASS)) panel.classList.add(TRAP_PANEL_CLASS);
     addPanelStyle(doc);
     placeCheckControls(doc, row);
 
