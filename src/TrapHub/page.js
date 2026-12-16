@@ -1742,23 +1742,26 @@
   // Tend Garden button and Replant box on the plants row above it; a line on top of the list with what the next check
   // does; and a second line under each trap with its bait, catch and wear. Vue owns that markup and redraws it when
   // it likes, so the additions are checked on every page poll and put back; none of them changes Vue's own nodes.
+  // Since 1.2 the animal care panel sits under it and uses the same classes. So the trap panel is found by its label
+  // (trapPanel), and it gets the th-trap-panel class for the CSS to go through.
   var PANEL_STYLE_ID = 'th-panel-style';
+  var TRAP_PANEL_CLASS = 'th-trap-panel';
   var GAME_ARMED_EN = 'deploying defenses';
   var JAWS_PATH = 'M1.5 11.2L4 9.8 6 12 8 10.4 10 12 12 9.8 14.5 11.2V12.6L8 14.2 1.5 12.6Z';
   var ARROW_PATH = 'M8 1.6V7.6M5.2 4.6L8 1.6 10.8 4.6';
   var DROP_PATH = 'M8 1.6V7.6M5.2 4.6L8 7.6 10.8 4.6';
   var PANEL_CSS = [
-    '.trap-panel .trap-popover{max-width:340px}',
-    '.trap-panel .trap-item-row{flex-wrap:wrap}',
+    '.th-trap-panel .trap-popover{max-width:340px}',
+    '.th-trap-panel .trap-item-row{flex-wrap:wrap}',
     '.th-check-btn,.th-fill-btn{margin-left:4px;position:relative}',
     '.trap-toggle-row.is-expanded .th-check-btn .entry-tip,.trap-toggle-row.is-expanded .th-fill-btn .entry-tip{display:none}',
     // The HUD's top-left panel is a stacking context at z-index 100 and the tool column (.vertical-tools) sits at 101,
     // so nothing inside the panel can draw over the column whatever its own z-index. While the trap list is open or
     // the trap row is under the mouse, the panel is lifted just above the column.
-    '.top-left-panel:has(.trap-toggle-row.is-expanded),.top-left-panel:has(.trap-panel:hover){z-index:102}',
+    '.top-left-panel:has(.th-trap-panel .trap-toggle-row.is-expanded),.top-left-panel:has(.th-trap-panel:hover){z-index:102}',
     // A hovered toggle row gets a brightness filter, which makes it a stacking context of its own, so a tip inside it
     // would draw under any positioned element after the trap panel. A z-index on the hovered panel puts it on top.
-    '.trap-panel:hover{z-index:1}',
+    '.th-trap-panel:hover{z-index:1}',
     '.th-sub{flex-basis:100%;display:flex;align-items:center;gap:5px;padding-left:20px;font-size:9.5px;color:rgba(255,255,255,0.55);white-space:nowrap;text-shadow:1px 1px 2px black}',
     '.th-sub img,.th-strip img{width:11px;height:11px;object-fit:contain}',
     '.th-sub .th-sep{color:rgba(255,255,255,0.25)}',
@@ -1832,8 +1835,28 @@
     }
   }
 
+  // The trap panel, told apart from the animal care panel by its label, which shows the Vue state's trap header. With
+  // no header to read (no Vue state, or a game update renamed it) the first panel is taken, which is the trap panel
+  // whenever there are traps.
+  function trapPanel(doc, vue) {
+    var panels = doc.querySelectorAll('.trap-panel');
+    var header = vue && vue.i18n_trapHeader;
+
+    if (typeof header !== 'string') return panels[0] || null;
+
+    for (var i = 0; i < panels.length; i++) {
+      var label = panels[i].querySelector('.trap-toggle-label');
+
+      if (label && label.textContent.trim() === header.trim()) return panels[i];
+    }
+
+    return null;
+  }
+
   function patchTrapPanel(doc) {
-    var row = doc.querySelector('.trap-toggle-row');
+    var vue = vueState(doc);
+    var panel = trapPanel(doc, vue);
+    var row = panel && panel.querySelector('.trap-toggle-row');
 
     if (!row || !state.isLive || !hudData.ready) {
       // Searched for only once after they were put in, not on every check while the panel is closed or still loading.
@@ -1846,18 +1869,17 @@
 
     doc.__thHasAdds = true;
 
-    var vue = vueState(doc);
-
     if (!vue && !hasReportedVue) send('diag|the HUD trap panel has no Vue state to read, so its rows get no second line');
     hasReportedVue = hasReportedVue || !vue;
 
     // The game's English for a baited trap waiting for prey reads as a battle term; Chinese and other words are left as they are.
     if (vue && String(vue.i18n_trapStatusArmed || '').trim().toLowerCase() === GAME_ARMED_EN) vue.i18n_trapStatusArmed = say('stArmed');
 
+    panel.classList.add(TRAP_PANEL_CLASS);
     addPanelStyle(doc);
     placeCheckControls(doc, row);
 
-    var list = doc.querySelector('.trap-popover');
+    var list = panel.querySelector('.trap-popover');
 
     if (list) {
       placeStrip(doc, list);

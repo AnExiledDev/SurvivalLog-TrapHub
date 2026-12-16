@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.11
+
+- The Check traps button and the bait lines stay on the trap list. Before, they could show up on the animal care list.
+- Made for Survival Log 1.2.24311.
+
 ## 0.6.10
 
 - When a pet is on its way to collect a catch, Trap Hub still shows the catch in that trap.

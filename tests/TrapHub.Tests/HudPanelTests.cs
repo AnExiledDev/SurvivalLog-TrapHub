@@ -210,7 +210,7 @@ public class HudPanelTests
     {
         var page = Panel(Home(), isRebait: true);
 
-        Assert.Equal("th-check-btn,th-fill-btn,th-rebait-chk,trap-toggle-chevron", page.Text("hudPage().querySelector('.trap-toggle-row').children.slice(1).map(function (n) { return n.classes.filter(function (c) { return c === 'th-check-btn' || c === 'th-fill-btn' || c === 'th-rebait-chk' || c === 'trap-toggle-chevron'; })[0]; }).join(',')"));
+        Assert.Equal("th-check-btn,th-fill-btn,th-rebait-chk,trap-toggle-chevron", page.Text("hudPage().querySelector('.trap-toggle-row').children.slice(2).map(function (n) { return n.classes.filter(function (c) { return c === 'th-check-btn' || c === 'th-fill-btn' || c === 'th-rebait-chk' || c === 'trap-toggle-chevron'; })[0]; }).join(',')"));
         Assert.True(page.Is("hudPage().querySelector('.th-rebait-chk').querySelector('input').checked"));
 
         page.Click("hudPage().querySelector('.th-check-btn')");
@@ -257,9 +257,58 @@ public class HudPanelTests
         var css = page.Text("hudPage().getElementById('th-panel-style').textContent");
 
         // The tool column (.vertical-tools) is at z-index 101; the game's top-left panel at 100.
-        Assert.Contains(".top-left-panel:has(.trap-toggle-row.is-expanded),.top-left-panel:has(.trap-panel:hover){z-index:102}", css);
+        Assert.Contains(".top-left-panel:has(.th-trap-panel .trap-toggle-row.is-expanded),.top-left-panel:has(.th-trap-panel:hover){z-index:102}", css);
         // The game's hover filter on the row makes it a stacking context, so the hovered panel itself is raised too.
-        Assert.Contains(".trap-panel:hover{z-index:1}", css);
+        Assert.Contains(".th-trap-panel:hover{z-index:1}", css);
+    }
+
+    /// <summary>
+    /// Since 1.2 CoreUI1.html draws an animal care panel under the trap panel with the same classes (.trap-panel,
+    /// .trap-toggle-row, .trap-popover, .trap-item-row). Trap Hub's buttons, lines and CSS belong to the trap panel only.
+    /// </summary>
+    [Fact]
+    public void With_no_traps_the_animal_care_panel_gets_no_check_button_or_lines()
+    {
+        var game = Home();
+        var page = new PageScript();
+
+        page.Catalog(CatalogView.Write(game.World.Catalog));
+        page.OpenHud();
+        page.Run("var animals = openAnimalPanel(2)");
+        page.Live(true, "J");
+        page.Hud(HudView.Ready(game.World, CarrotBook(), game.FloorCost, isRebait: true, "J"));
+        page.Poll();
+
+        Assert.Equal("0", page.Text("hudPage().querySelectorAll('.th-add').length"));
+        Assert.False(page.Is("animals.classList.contains('th-trap-panel')"));
+    }
+
+    [Fact]
+    public void With_the_trap_list_closed_and_the_animal_list_open_the_animal_rows_get_no_trap_lines()
+    {
+        var page = Panel(Home(), isRebait: true);
+
+        page.Run("var traps = hudPage().querySelector('.trap-panel'); traps.querySelector('.trap-popover').remove(); var animals = openAnimalPanel(2)");
+        page.Poll();
+
+        Assert.Equal("0", page.Text("animals.querySelectorAll('.th-add').length"));
+        Assert.Equal("1", page.Text("traps.querySelectorAll('.th-check-btn').length"));
+        Assert.True(page.Is("traps.classList.contains('th-trap-panel')"));
+        Assert.False(page.Is("animals.classList.contains('th-trap-panel')"));
+    }
+
+    [Fact]
+    public void With_both_lists_open_only_the_trap_rows_get_lines_and_the_style_touches_only_the_trap_panel()
+    {
+        var page = Panel(Home(), isRebait: true);
+
+        page.Run("var animals = openAnimalPanel(2)");
+        page.Poll();
+
+        Assert.Equal("0", page.Text("animals.querySelectorAll('.th-add').length"));
+        Assert.Equal("5", page.Text("hudPage().querySelectorAll('.th-sub').length"));
+        // Every rule that styles the game's panel markup goes through the class only the trap panel gets.
+        Assert.DoesNotContain(".trap-panel", page.Text("hudPage().getElementById('th-panel-style').textContent"));
     }
 
     [Fact]

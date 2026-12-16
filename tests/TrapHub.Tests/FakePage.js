@@ -276,42 +276,81 @@ function openHud() {
   return frame;
 }
 
-// The HUD's trap panel, opened: the toggle row with its chevron, the list with one row per trap id, and the Vue state
-// the rows are drawn from, as CoreUI1.html builds them.
+// The label the game's trap panel shows, which is its Vue state's i18n_trapHeader.
+var TRAP_HEADER = 'Home Traps';
+
+// The HUD's trap panel, opened: the toggle row with its label and chevron, the list with one row per trap id, and the
+// Vue state the rows are drawn from, as CoreUI1.html builds them.
 function openTrapPanel(ids, armedWords) {
+  var trapPanel = togglePanel(TRAP_HEADER, ids.length);
+
+  hudApp().appendChild(trapPanel);
+  vueState().traps = ids.map(function (id) { return { trapInstanceId: id }; });
+  vueState().i18n_trapStatusArmed = armedWords;
+
+  return trapPanel;
+}
+
+// The animal care panel CoreUI1.html has drawn under the trap panel since 1.2, built with the same classes, opened
+// with one row per animal pen.
+function openAnimalPanel(penCount) {
+  var animalPanel = togglePanel('Animal Care', penCount);
+
+  hudApp().appendChild(animalPanel);
+
+  return animalPanel;
+}
+
+// The HUD's Vue app, made on first use with no traps and the game's trap header.
+function hudApp() {
   var doc = hudPage();
-  var app = new FakeElement('div');
-  var trapPanel = new FakeElement('div');
+  var app = doc.getElementById('app');
+
+  if (app) return app;
+
+  app = new FakeElement('div');
+  app.id = 'app';
+  app._vnode = { component: { setupState: { state: { traps: [], i18n_trapHeader: TRAP_HEADER } } } };
+  doc.body.appendChild(app);
+
+  return app;
+}
+
+// A .trap-panel as CoreUI1.html draws one: the toggle row (icon, label, chevron) and the open list with its rows.
+function togglePanel(label, rowCount) {
+  var node = new FakeElement('div');
   var row = new FakeElement('div');
+  var labelNode = new FakeElement('span');
   var chevron = new FakeElement('svg');
   var list = new FakeElement('div');
 
-  app.id = 'app';
-  app._vnode = { component: { setupState: { state: { traps: ids.map(function (id) { return { trapInstanceId: id }; }), i18n_trapStatusArmed: armedWords } } } };
-  trapPanel.className = 'trap-panel';
+  node.className = 'trap-panel';
   row.className = 'trap-toggle-row is-expanded';
   row.setAttribute('data-interactive', '');
+  labelNode.className = 'trap-toggle-label';
+  labelNode.textContent = label;
   chevron.className = 'trap-toggle-chevron';
   list.className = 'trap-popover';
   row.appendChild(new FakeElement('svg'));
+  row.appendChild(labelNode);
   row.appendChild(chevron);
-  ids.forEach(function () {
+
+  for (var i = 0; i < rowCount; i++) {
     var item = new FakeElement('div');
 
     item.className = 'trap-item-row';
     item.appendChild(new FakeElement('span'));
     list.appendChild(item);
-  });
-  trapPanel.appendChild(row);
-  trapPanel.appendChild(list);
-  app.appendChild(trapPanel);
-  doc.body.appendChild(app);
+  }
 
-  return trapPanel;
+  node.appendChild(row);
+  node.appendChild(list);
+
+  return node;
 }
 
 function vueState() {
-  return hudPage().getElementById('app')._vnode.component.setupState.state;
+  return hudApp()._vnode.component.setupState.state;
 }
 
 // The second line the page added under trap row i.
