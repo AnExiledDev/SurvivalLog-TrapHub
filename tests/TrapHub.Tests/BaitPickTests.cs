@@ -106,6 +106,60 @@ public class BaitPickTests
         Assert.Null(BaitPick.For(CageType, preset, allowed, stock, Catalog, reserved));
     }
 
+    /// <summary>Plans one Re-bait All press: one pick per empty trap, sharing the reserve, until a trap gets nothing.</summary>
+    private static List<BaitChoice?> Press(BaitPreset preset, int traps, params BaitUnit[] stock)
+    {
+        var allowed = new HashSet<int> { Meat, Carrot };
+        var reserved = new Dictionary<long, int>();
+
+        return Enumerable.Range(0, traps).Select(_ => BaitPick.For(CageType, preset, allowed, stock, Catalog, reserved)).ToList();
+    }
+
+    [Fact]
+    public void A_bait_with_four_uses_baits_four_traps()
+    {
+        // The game takes one use per trap (TrapManager.ConsumeOneBaitPortion), so one item with 4 uses fills 4 traps.
+        var picks = Press(Preset("p", Step(Meat)), 5, Bag(1, Meat, 1, uses: 4));
+
+        Assert.Equal(new long?[] { 1, 1, 1, 1, null }, picks.Select(choice => choice?.InstanceId));
+    }
+
+    [Fact]
+    public void Keep_at_least_keeps_whole_items_when_bait_has_several_uses()
+    {
+        // Keep at least 1 with two items of 4 uses each: the first fills 4 traps and the second stays whole.
+        var picks = Press(Preset("p", Step(Meat, keep: 1)), 6, Bag(1, Meat, 1, uses: 4), Bag(2, Meat, 1, uses: 4));
+
+        Assert.Equal(new long?[] { 1, 1, 1, 1, null, null }, picks.Select(choice => choice?.InstanceId));
+    }
+
+    [Fact]
+    public void A_stack_of_single_use_bait_still_baits_one_trap_per_item()
+    {
+        var picks = Press(Preset("p", Step(Carrot, keep: 1)), 4, Bag(1, Carrot, 3));
+
+        Assert.Equal(new long?[] { 1, 1, null, null }, picks.Select(choice => choice?.InstanceId));
+    }
+
+    [Fact]
+    public void An_item_with_no_uses_left_still_baits_one_trap()
+    {
+        var picks = Press(Preset("p", Step(Meat)), 2, Bag(1, Meat, 1, uses: 0));
+
+        Assert.Equal(new long?[] { 1, null }, picks.Select(choice => choice?.InstanceId));
+    }
+
+    [Fact]
+    public void A_step_moves_on_once_only_the_kept_items_are_left_with_mixed_bait()
+    {
+        // Meat keeps 1 back: item 1 (2 uses) fills 2 traps, item 2 (3 uses) is kept whole, then the carrot stack takes over.
+        var preset = Preset("p", Step(Meat, keep: 1), Step(Carrot));
+        var picks = Press(preset, 5, Bag(1, Meat, 1, uses: 2), Bag(2, Meat, 1, uses: 3), Bag(3, Carrot, 2));
+
+        Assert.Equal(new long?[] { 1, 1, 3, 3, null }, picks.Select(choice => choice?.InstanceId));
+        Assert.Equal(new int?[] { 0, 0, 1, 1, null }, picks.Select(choice => choice?.Step));
+    }
+
     [Fact]
     public void Bait_the_trap_type_does_not_take_is_passed_over()
     {

@@ -11,8 +11,10 @@ public sealed record BaitChoice(int ItemId, long InstanceId, int Step)
 
 /// <summary>
 /// Picks the bait for one empty trap from its preset. A step is used when its item is allowed, the trap takes it, and
-/// the player holds more of it than the step keeps back. Portions already promised to other traps in the same press
-/// are counted as gone, through the shared reserve, so Re-bait All never plans more bait than there is.
+/// the player holds more of it than the step keeps back. Uses already promised to other traps in the same press
+/// are counted as gone, through the shared reserve, so Re-bait All never plans more bait than there is. An item with
+/// several uses baits one trap per use, and counts as a whole item toward what a step keeps back until all its uses
+/// are promised.
 /// </summary>
 public static class BaitPick
 {
@@ -35,7 +37,7 @@ public static class BaitPick
         return choice;
     }
 
-    /// <summary>How many of an item the player has in scope that no trap in this press has been promised yet.</summary>
+    /// <summary>How many of an item the player has in scope that still have a use no trap in this press has been promised.</summary>
     public static int Available(int itemId, IEnumerable<BaitUnit> inScope, IDictionary<long, int> reserved) =>
         inScope.Where(unit => unit.ItemId == itemId).Sum(unit => Free(unit, reserved));
 
@@ -81,7 +83,7 @@ public static class BaitPick
         return ordered.ThenBy(unit => unit.InstanceId).First().InstanceId;
     }
 
-    private static int Free(BaitUnit unit, IDictionary<long, int> reserved) => unit.Count - Reserved(reserved, unit.InstanceId);
+    private static int Free(BaitUnit unit, IDictionary<long, int> reserved) => unit.ItemsLeft(Reserved(reserved, unit.InstanceId));
 
     private static int Reserved(IDictionary<long, int> reserved, long instanceId) => reserved.TryGetValue(instanceId, out var count) ? count : 0;
 }

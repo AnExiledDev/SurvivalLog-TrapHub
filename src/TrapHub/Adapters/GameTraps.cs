@@ -337,7 +337,7 @@ internal sealed class GameTraps : ITrapGame
             if (item == null || item.ItemCount <= 0 || item.Locked || !catalog.Baits.ContainsKey(item.ItemConfigId)) continue;
             if (item.OwnerId != roleId && ItemManager.IsExcludedFromCostPool(item.OwnerId)) continue;
 
-            stock.Add(new BaitUnit(item.InstanceId, item.ItemConfigId, item.ItemCount, item.OwnerId == roleId, BaitUnit.HoursLeftAt(item.StartTime, item.TimeLeft, hourNow)));
+            stock.Add(new BaitUnit(item.InstanceId, item.ItemConfigId, item.ItemCount, item.OwnerId == roleId, BaitUnit.HoursLeftAt(item.StartTime, item.TimeLeft, hourNow), item.UseTimes));
         }
 
         return stock;

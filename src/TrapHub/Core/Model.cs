@@ -75,9 +75,33 @@ public sealed record Trap(
     bool IsTakeQueued,
     bool RollsAtNight = false);
 
-/// <summary>One stack of a bait item the player owns, in the bag or in home storage. HoursLeft is null for food that never spoils.</summary>
-public sealed record BaitUnit(long InstanceId, int ItemId, int Count, bool IsInBag, int? HoursLeft)
+/// <summary>
+/// One stack of a bait item the player owns, in the bag or in home storage. HoursLeft is null for food that never spoils.
+/// UsesLeft is the item's own use count: Instant Oatmeal with 10 uses baits 10 traps.
+/// </summary>
+public sealed record BaitUnit(long InstanceId, int ItemId, int Count, bool IsInBag, int? HoursLeft, int UsesLeft = 1)
 {
+    /// <summary>
+    /// How many traps this stack can bait. The game takes one use per trap and drops the item when its uses run out
+    /// (TrapManager.ConsumeOneBaitPortion), so a single item baits one trap per use left. A stack of several items baits
+    /// one trap per item; items with more than one use never stack. An item with no uses left still baits one trap,
+    /// because the game takes the item once its uses drop below 1.
+    /// </summary>
+    public int Portions => Count > 1 ? Count : Count == 1 ? Math.Max(1, UsesLeft) : 0;
+
+    /// <summary>
+    /// Whole items still free once some uses are promised to traps. A part-used item still counts as one, so a step that
+    /// keeps some back keeps whole items, the way the player counts them.
+    /// </summary>
+    public int ItemsLeft(int promised)
+    {
+        var free = Portions - promised;
+
+        if (free <= 0) return 0;
+
+        return Count > 1 ? free : 1;
+    }
+
     /// <summary>
     /// Hours until a stack spoils, counted the way the game picks its own bait (TrapManager.PickEarliestExpiringBait):
     /// the hour it started plus its time left, minus the hour now, never under 1. A time left of 0 or less never spoils.
