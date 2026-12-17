@@ -5,7 +5,7 @@
 - Catch odds now count the Self-Production difficulty setting. Before, they showed too high a chance on Difficult and Barren.
 - Catch odds now count Hunter's Eye and Night Trap. Night Trap counts when the trap's next catch check falls at night.
 - Bait with more than one use now fills one trap per use. Before, Instant Oatmeal, which has 10 uses, went in only one trap. "Keep at least" still counts whole items.
-- Made for Survival Log 1.2.24330.
+- Made for Survival Log 1.2.24402.
 
 ## 0.6.11
 
