@@ -25,6 +25,8 @@ internal sealed class GameTraps : ITrapGame
     private const int TakeEverything = -1;
     private const int RarePrey = 2;
     private const string BaitTalent = "Buff/AE_TrapBaitMultiplier";
+    private const string CaptureTalent = "Buff/AE_TrapCaptureMultiplier";
+    private const string NightTalent = "Buff/AE_TrapNightCapture";
     // The catalog is read a slice per frame, each slice stopping once it has used this much of the frame.
     private const double SliceMilliseconds = 2.0;
 
@@ -192,7 +194,8 @@ internal sealed class GameTraps : ITrapGame
         ForgetIfNewLoad(config, world);
 
         var roleId = role.InstanceId;
-        var placed = ReadTraps(world, config, traps, catalog, roleId);
+        var now = world._GameTimeManager?.GetTotalSeconds() ?? 0;
+        var placed = ReadTraps(world, config, traps, catalog, roleId, now);
         var stock = ReadStock(world._ItemManager, catalog, roleId, world._GameTimeManager?.GetHour() ?? 0);
         var playerFloor = Floors.Level(agents.GetAgentFloor(roleId));
 
@@ -222,7 +225,7 @@ internal sealed class GameTraps : ITrapGame
         return (world, config, agents, role);
     }
 
-    private List<Trap> ReadTraps(BattleLogicWorld world, ConfigManager config, TrapManager traps, TrapCatalog catalog, long roleId)
+    private List<Trap> ReadTraps(BattleLogicWorld world, ConfigManager config, TrapManager traps, TrapCatalog catalog, long roleId, int now)
     {
         var found = new List<Trap>();
         var placed = traps._placedTraps;
@@ -237,7 +240,7 @@ internal sealed class GameTraps : ITrapGame
 
             try
             {
-                found.Add(ReadTrap(config, traps, actions, catalog, trap, roleId));
+                found.Add(ReadTrap(config, traps, actions, catalog, trap, roleId, now));
             }
             catch (Exception ex)
             {
@@ -248,7 +251,7 @@ internal sealed class GameTraps : ITrapGame
         return found;
     }
 
-    private Trap ReadTrap(ConfigManager config, TrapManager traps, ActionManager? actions, TrapCatalog catalog, PlacedTrap trap, long roleId)
+    private Trap ReadTrap(ConfigManager config, TrapManager traps, ActionManager? actions, TrapCatalog catalog, PlacedTrap trap, long roleId, int now)
     {
         var slotName = trap.SlotNodeName ?? "";
         var slot = _slots.TryGetValue(slotName, out var known) ? known : (Map: Floors.GroundMap, Room: 0);
@@ -266,7 +269,29 @@ internal sealed class GameTraps : ITrapGame
             hasStore ? TrapManager.GetStoreItemCount(trap) : 0,
             trap.CurrentDurability,
             trap.MaxDurability,
-            actions != null && actions.HasActionInQueue(roleId, PickupPreyAction, trap.InstanceId));
+            actions != null && actions.HasActionInQueue(roleId, PickupPreyAction, trap.InstanceId),
+            RollsAtNight(config, traps, trap, now));
+    }
+
+    /// <summary>
+    /// Whether the trap's next catch roll falls at night, from its start time and the catch interval the game rolls by
+    /// (TrapManager.GetCaptureIntervalSeconds, which moves each trap's interval up to an hour either way). If either
+    /// can't be read, the current hour is used, as the game's trap panel does.
+    /// </summary>
+    private bool RollsAtNight(ConfigManager config, TrapManager traps, PlacedTrap trap, int now)
+    {
+        try
+        {
+            var row = config._Config_Trap_Dict is { } rows && rows.TryGetValue(trap.TrapConfigId, out var found) ? found : null;
+
+            if (row != null) return CatchClock.IsNight(CatchClock.NextRollHour(now, trap.CaptureStartTotalSeconds, traps.GetCaptureIntervalSeconds(trap, row), trap.HasPrey));
+        }
+        catch (Exception ex)
+        {
+            ReportOnce("catch hour", ex);
+        }
+
+        return CatchClock.IsNight(CatchClock.HourOf(now));
     }
 
     /// <summary>
@@ -329,7 +354,9 @@ internal sealed class GameTraps : ITrapGame
                 TrapManager.GetTalentEffectRatio(BaitTalent),
                 proficiency?.GetTrapEmptyWeightReduction() ?? 0f,
                 Math.Max(1f, rare),
-                DifficultyExtraParams.TrapCatchMul);
+                DifficultyExtraParams.TrapCatchMul,
+                TrapManager.GetTalentEffectRatio(CaptureTalent),
+                TrapManager.GetTalentEffectRatio(NightTalent));
         }
         catch (Exception ex)
         {

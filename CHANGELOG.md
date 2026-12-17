@@ -3,6 +3,7 @@
 ## 0.6.12
 
 - Catch odds now count the Self-Production difficulty setting. Before, they showed too high a chance on Difficult and Barren.
+- Catch odds now count Hunter's Eye and Night Trap. Night Trap counts when the trap's next catch check falls at night.
 - Made for Survival Log 1.2.24330.
 
 ## 0.6.11

@@ -15,7 +15,7 @@ Press **Check traps** in the game's Home Traps list to check every trap. It coll
 - **Where bait comes from**: bag only, or bag first and then home storage. You can also use the food closest to spoiling first. Bait you locked in your bag is never used.
 - **Auto re-bait**: a preset can bait its empty traps without you walking to them. Set it to Off, On my floor or Always.
 - **Allowed bait**: Trap Hub only puts bait you allow in your traps. Everything starts blocked. Allow baits one at a time, or every bait the filter shows. Quick picks allow every bait in your presets, or every universal bait you own, in one press. Each bait shows what it attracts, which traps take it and which presets use it.
-- **Catch odds**: each trap shows what it is likely to catch with the bait it holds or would get. The odds use the game's catch rates, including room and talent bonuses and the Self-Production difficulty setting.
+- **Catch odds**: each trap shows what it is likely to catch with the bait it holds or would get. The odds use the game's catch rates, including room and talent bonuses and the Self-Production difficulty setting. Night Trap counts when the trap's next catch check falls at night.
 - **Catch sounds**: the sound a trap plays while it holds a catch can play normally, chime once or stay muted. You set this for each trap sound. When Quiet Traps is installed, it handles the sounds instead.
 - **UI size**: Exiled's Toolkit's UI size setting (`UiScale`) makes the window bigger or smaller, up to the largest size that still fits on the screen. The HUD button and what Trap Hub adds to the game's trap list stay at the game's size. Trap Hub's `UiScale` setting under Interface sets a size for this mod alone. At 0, the default, it uses the Toolkit's size.
 

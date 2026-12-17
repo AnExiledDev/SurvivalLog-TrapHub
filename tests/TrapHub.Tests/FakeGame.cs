@@ -78,8 +78,8 @@ internal sealed class FakeGame : ITrapGame
     public List<long> Dismantled { get; } = new();
 
     public static Trap T(long id, int type = Cage, int floor = 1, int room = Pantry, int prey = 0, int bait = 0, int store = 0,
-        int dur = 100, int max = 100, bool queued = false, float x = 0f, TrapState state = TrapState.Armed) =>
-        new(id, type, room, floor, new Spot(x, 0f, 0f), state, prey, bait, store, dur, max, queued);
+        int dur = 100, int max = 100, bool queued = false, float x = 0f, TrapState state = TrapState.Armed, bool night = false) =>
+        new(id, type, room, floor, new Spot(x, 0f, 0f), state, prey, bait, store, dur, max, queued, night);
 
     public static BaitUnit Bag(long instance, int item, int count, int? hoursLeft = null) => new(instance, item, count, IsInBag: true, hoursLeft);
 

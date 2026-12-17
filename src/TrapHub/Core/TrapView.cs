@@ -149,7 +149,7 @@ public static class TrapView
 
     private static void WriteOdds(Utf8JsonWriter json, TrapWorld world, TrapType type, Trap trap, int baitId)
     {
-        var odds = Odds.For(type, baitId, trap.RoomId, world.Catalog, world.Bonus);
+        var odds = Odds.For(type, baitId, trap.RoomId, world.Catalog, world.Bonus, trap.RollsAtNight);
 
         json.WriteNumber("chance", Percent(odds.Catch));
         json.WriteStartArray("odds");

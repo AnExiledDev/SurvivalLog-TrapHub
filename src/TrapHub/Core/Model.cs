@@ -56,7 +56,10 @@ public sealed record TrapType(
     IReadOnlyList<PreyRate> Prey,
     IReadOnlySet<int> AcceptedBait);
 
-/// <summary>A placed trap as the game holds it right now.</summary>
+/// <summary>
+/// A placed trap as the game holds it right now. RollsAtNight says whether its next catch roll falls at night, when
+/// the night trapping talent counts.
+/// </summary>
 public sealed record Trap(
     long Id,
     int TypeId,
@@ -69,7 +72,8 @@ public sealed record Trap(
     int StoreCount,
     int Durability,
     int MaxDurability,
-    bool IsTakeQueued);
+    bool IsTakeQueued,
+    bool RollsAtNight = false);
 
 /// <summary>One stack of a bait item the player owns, in the bag or in home storage. HoursLeft is null for food that never spoils.</summary>
 public sealed record BaitUnit(long InstanceId, int ItemId, int Count, bool IsInBag, int? HoursLeft)
@@ -108,11 +112,12 @@ public sealed record TrapCatalog(
 
 /// <summary>
 /// The player's talents and levels that change catch odds, and the difficulty's trap catch value, which multiplies
-/// every prey weight.
+/// every prey weight. CaptureTalent and NightTalent are the catch talents the game adds to each roll; the night one
+/// counts only for a roll at night.
 /// </summary>
-public sealed record OddsBonus(float BaitTalent, float EmptyReduction, float RareBonus, float CatchMultiplier)
+public sealed record OddsBonus(float BaitTalent, float EmptyReduction, float RareBonus, float CatchMultiplier, float CaptureTalent, float NightTalent)
 {
-    public static readonly OddsBonus None = new(0f, 0f, 1f, 1f);
+    public static readonly OddsBonus None = new(0f, 0f, 1f, 1f, 0f, 0f);
 }
 
 /// <summary>A read of the home's traps and the player's bait at one moment.</summary>

@@ -56,6 +56,20 @@ public class TrapViewTests
     }
 
     [Fact]
+    public void A_trap_whose_next_roll_falls_at_night_shows_the_night_talent_in_its_odds()
+    {
+        var game = new FakeGame
+        {
+            Traps = { T(1, type: Net, night: true), T(2, type: Net) },
+            Bonus = OddsBonus.None with { NightTalent = 0.3f },
+        };
+        var view = View(game, CarrotBook());
+
+        Assert.Equal(57, Trap(view, 1).GetProperty("chance").GetInt32());
+        Assert.Equal(50, Trap(view, 2).GetProperty("chance").GetInt32());
+    }
+
+    [Fact]
     public void Wear_is_shown_as_catches_left_and_a_trap_about_to_break_is_worn()
     {
         var view = View(new FakeGame { Traps = { T(1, dur: 35), T(2, dur: 15), T(3, type: AutoCage) } }, CarrotBook());
