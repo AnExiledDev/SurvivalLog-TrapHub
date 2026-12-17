@@ -30,7 +30,7 @@ public class OddsAndRouteTests
     public void The_rare_bonus_and_bait_talent_only_raise_what_they_name()
     {
         var plain = Odds.For(Catalog.Types[Cage], Carrot, Pantry, Catalog, OddsBonus.None);
-        var bonus = Odds.For(Catalog.Types[Cage], Carrot, Pantry, Catalog, new OddsBonus(0f, 0f, 2f));
+        var bonus = Odds.For(Catalog.Types[Cage], Carrot, Pantry, Catalog, new OddsBonus(0f, 0f, 2f, 1f));
 
         double Fox(OddsResult odds) => odds.Prey.Single(p => p.PreyId == FakeGame.Fox).Chance;
         double Rabbit(OddsResult odds) => odds.Prey.Single(p => p.PreyId == FakeGame.Rabbit).Chance;
@@ -38,6 +38,32 @@ public class OddsAndRouteTests
         Assert.True(Fox(bonus) > Fox(plain));
         Assert.True(Rabbit(bonus) < Rabbit(plain));
         Assert.Equal(40d / 90d, plain.Catch, 3);
+    }
+
+    [Fact]
+    public void A_harder_difficulty_lowers_every_prey_weight_but_not_the_empty_weight()
+    {
+        // Since 1.2 the game multiplies each prey weight by the difficulty's trap catch value (0.5 on the hardest
+        // setting) and leaves the empty weight alone (TrapManager.CalculateNormalizedWeights).
+        var standard = Odds.For(Catalog.Types[Net], baitId: 0, Pantry, Catalog, OddsBonus.None);
+        var hardest = Odds.For(Catalog.Types[Net], baitId: 0, Pantry, Catalog, OddsBonus.None with { CatchMultiplier = 0.5f });
+
+        Assert.Equal(0.5, standard.Catch, 3);
+        Assert.Equal(25d / 75d, hardest.Catch, 3);
+        Assert.Equal(50d / 75d, hardest.Nothing, 3);
+    }
+
+    [Fact]
+    public void The_difficulty_keeps_each_preys_share_of_the_catches()
+    {
+        var plain = Odds.For(Catalog.Types[Cage], Carrot, Pantry, Catalog, OddsBonus.None);
+        var hard = Odds.For(Catalog.Types[Cage], Carrot, Pantry, Catalog, OddsBonus.None with { CatchMultiplier = 0.75f });
+
+        double Share(OddsResult odds, int preyId) => odds.Prey.Single(p => p.PreyId == preyId).Chance / odds.Catch;
+
+        Assert.Equal(30d / 80d, hard.Catch, 3);
+        Assert.Equal(Share(plain, FakeGame.Fox), Share(hard, FakeGame.Fox), 6);
+        Assert.Equal(Share(plain, FakeGame.Rabbit), Share(hard, FakeGame.Rabbit), 6);
     }
 
     [Fact]

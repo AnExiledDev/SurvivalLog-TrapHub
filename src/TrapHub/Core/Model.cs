@@ -106,10 +106,13 @@ public sealed record TrapCatalog(
         Baits.TryGetValue(itemId, out var bait) ? bait.Name : Prey.TryGetValue(itemId, out var prey) ? prey.Name : $"Item {itemId}";
 }
 
-/// <summary>The player's talents and levels that change catch odds.</summary>
-public sealed record OddsBonus(float BaitTalent, float EmptyReduction, float RareBonus)
+/// <summary>
+/// The player's talents and levels that change catch odds, and the difficulty's trap catch value, which multiplies
+/// every prey weight.
+/// </summary>
+public sealed record OddsBonus(float BaitTalent, float EmptyReduction, float RareBonus, float CatchMultiplier)
 {
-    public static readonly OddsBonus None = new(0f, 0f, 1f);
+    public static readonly OddsBonus None = new(0f, 0f, 1f, 1f);
 }
 
 /// <summary>A read of the home's traps and the player's bait at one moment.</summary>

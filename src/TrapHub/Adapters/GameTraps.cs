@@ -325,7 +325,11 @@ internal sealed class GameTraps : ITrapGame
             var proficiency = world._ProficiencyManager;
             var rare = proficiency?.GetRarePreyBonus() ?? 1f;
 
-            return new OddsBonus(TrapManager.GetTalentEffectRatio(BaitTalent), proficiency?.GetTrapEmptyWeightReduction() ?? 0f, Math.Max(1f, rare));
+            return new OddsBonus(
+                TrapManager.GetTalentEffectRatio(BaitTalent),
+                proficiency?.GetTrapEmptyWeightReduction() ?? 0f,
+                Math.Max(1f, rare),
+                DifficultyExtraParams.TrapCatchMul);
         }
         catch (Exception ex)
         {

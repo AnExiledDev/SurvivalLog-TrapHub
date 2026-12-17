@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.12
+
+- Catch odds now count the Self-Production difficulty setting. Before, they showed too high a chance on Difficult and Barren.
+- Made for Survival Log 1.2.24330.
+
 ## 0.6.11
 
 - The Check traps button and the bait lines stay on the trap list. Before, they could show up on the animal care list.
