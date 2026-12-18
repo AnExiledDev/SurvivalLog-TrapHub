@@ -89,6 +89,17 @@ public sealed class PresetStore
         return Load();
     }
 
+    /// <summary>
+    /// The player's presets, or null while the file cannot be read. For anything that baits traps on its own or by a
+    /// preset: the stand-in's presets are not the player's, so nothing is baited by them.
+    /// </summary>
+    public PresetBook? ReadBook()
+    {
+        var book = Book();
+
+        return IsRead ? book : null;
+    }
+
     /// <summary>Tries the file at once if it could not be read, for the player's presses and for opening the window.</summary>
     public void Retry()
     {

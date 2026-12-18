@@ -143,11 +143,23 @@ public class OddsAndRouteTests
     [Fact]
     public void A_trap_holding_prey_counts_its_next_roll_from_now()
     {
-        // A trap with prey in it skips its rolls until the prey is taken, and taking it restarts the interval.
+        // A trap with prey in it skips its rolls until the prey is taken, and taking it restarts the interval. Trap 1
+        // got an extra hour from its old start time, and the new start time takes an hour off: 12 hours becomes 10.
         const int day = 86400;
         var now = 3 * day + 20 * 3600 + 1800;
 
-        Assert.Equal(9, CatchClock.NextRollHour(now, startSeconds: day + 3600, intervalSeconds: 12 * 3600, holdsPrey: true));
+        Assert.Equal((3600, -3600), (CatchClock.JitterSeconds(1, day + 3600), CatchClock.JitterSeconds(1, now)));
+        Assert.Equal(7, CatchClock.NextRollHour(now, startSeconds: day + 3600, intervalSeconds: 12 * 3600, holdsPrey: true, instanceId: 1));
+    }
+
+    [Theory]
+    [InlineData(1, 0, 0)]
+    [InlineData(7, 36000, 3600)]
+    [InlineData(12345, 123456, 3600)]
+    [InlineData(5, 90000, -3600)]
+    public void The_jitter_matches_the_games_pick(long instanceId, int startSeconds, int jitter)
+    {
+        Assert.Equal(jitter, CatchClock.JitterSeconds(instanceId, startSeconds));
     }
 
     [Fact]

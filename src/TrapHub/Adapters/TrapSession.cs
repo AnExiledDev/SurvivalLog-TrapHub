@@ -495,9 +495,7 @@ internal sealed class TrapSession
     {
         _nextAutoAt = now + AutoSeconds;
 
-        var book = Book();
-
-        if (!TrapRun.HasAuto(book)) return false;
+        if (_presets.ReadBook() is not { } book || !TrapRun.HasAuto(book)) return false;
 
         var outcome = TrapRun.Auto(_game, world, book, now, _retryAt);
 
@@ -517,7 +515,8 @@ internal sealed class TrapSession
     /// </summary>
     private void Check(string name, int? onlyFloor)
     {
-        var outcome = Press(name, () => TrapRun.CheckAll(_game, Book(), onlyFloor, _isRebaitOnCheck));
+        // Check traps still empties them while the presets can't be read, but leaves the baiting for later.
+        var outcome = Press(name, () => _presets.ReadBook() is { } book ? TrapRun.CheckAll(_game, book, onlyFloor, _isRebaitOnCheck) : TrapRun.CheckAll(_game, Book(), onlyFloor, isRefill: false));
         var count = outcome == null ? 0 : TrapMessages.CheckedCount(outcome);
 
         if (count > 0) Pop(Texts.CheckPop.Say(IsChinese, count));

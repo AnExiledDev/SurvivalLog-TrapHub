@@ -16,6 +16,24 @@ public static class CatchClock
     // A due time this close past an hour usually still rolls on that hour.
     private const int Slack = 60;
 
+    /// <summary>
+    /// The hour the game adds to or takes off a trap's catch interval: -3600, 0 or 3600, picked from the trap's id and
+    /// its start time (TrapManager.GetCaptureJitterSeconds).
+    /// </summary>
+    public static int JitterSeconds(long instanceId, int startSeconds)
+    {
+        unchecked
+        {
+            var x = (ulong)(uint)startSeconds ^ (0x9E3779B97F4A7C15UL * (ulong)instanceId);
+            var z = (x ^ (x >> 30)) * 0xBF58476D1CE4E5B9UL;
+
+            z = (z ^ (z >> 27)) * 0x94D049BB133111EBUL;
+            z ^= z >> 31;
+
+            return HourSeconds * (int)(z % 3) - HourSeconds;
+        }
+    }
+
     public static int HourOf(int totalSeconds) => totalSeconds / HourSeconds % 24;
 
     public static bool IsNight(int hour) => hour < 7 || hour > 18;
@@ -25,9 +43,18 @@ public static class CatchClock
     /// next roll is counted as if it were taken now. A trap the game has no start time for never rolls, so it gets the
     /// current hour. Sleeping or skipping time can still move a roll: the game then checks traps at the hour it lands on.
     /// </summary>
-    public static int NextRollHour(int nowSeconds, int startSeconds, double intervalSeconds, bool holdsPrey)
+    /// <param name="intervalSeconds">The game's interval for the trap's current start time, jitter included.</param>
+    /// <param name="instanceId">The trap's id, which the jitter is picked from. Needed only for a trap holding prey.</param>
+    public static int NextRollHour(int nowSeconds, int startSeconds, double intervalSeconds, bool holdsPrey, long instanceId = 0)
     {
-        if (holdsPrey) startSeconds = nowSeconds;
+        if (holdsPrey)
+        {
+            // Taking the prey stamps a new start time, and the jitter is picked again from it.
+            var baseSeconds = intervalSeconds - JitterSeconds(instanceId, startSeconds);
+
+            intervalSeconds = Math.Max(HourSeconds, baseSeconds + JitterSeconds(instanceId, nowSeconds));
+            startSeconds = nowSeconds;
+        }
         else if (startSeconds <= 0) return HourOf(nowSeconds);
 
         var due = (long)Math.Ceiling((startSeconds + intervalSeconds - Slack) / HourSeconds);

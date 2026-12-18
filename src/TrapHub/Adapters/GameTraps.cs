@@ -284,7 +284,7 @@ internal sealed class GameTraps : ITrapGame
         {
             var row = config._Config_Trap_Dict is { } rows && rows.TryGetValue(trap.TrapConfigId, out var found) ? found : null;
 
-            if (row != null) return CatchClock.IsNight(CatchClock.NextRollHour(now, trap.CaptureStartTotalSeconds, traps.GetCaptureIntervalSeconds(trap, row), trap.HasPrey));
+            if (row != null) return CatchClock.IsNight(CatchClock.NextRollHour(now, trap.CaptureStartTotalSeconds, traps.GetCaptureIntervalSeconds(trap, row), trap.HasPrey, trap.InstanceId));
         }
         catch (Exception ex)
         {

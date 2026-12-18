@@ -66,6 +66,21 @@ public class PresetStoreTests
     }
 
     [Fact]
+    public void Nothing_baits_by_the_stand_in_while_the_file_cannot_be_read()
+    {
+        var file = new FakePresetFile { Text = Locked };
+        var store = Store(file);
+
+        Assert.Null(store.ReadBook());
+        Assert.NotNull(store.Book());
+
+        file.Text = SavedFile;
+        _now = 10;
+
+        Assert.Equal(new[] { "p1", "p2" }, store.ReadBook()!.Presets.Select(preset => preset.Id));
+    }
+
+    [Fact]
     public void A_problem_that_lasts_is_logged_once()
     {
         var file = new FakePresetFile { Text = Locked };
