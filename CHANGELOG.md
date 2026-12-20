@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.13
+
+- Made for Survival Log 1.2.24510. Needs Exiled's Toolkit 0.34.0 or newer.
+- Cleaned up how the mod keeps its text, so it can be translated.
+- The check list now says "Set bait" in place of "Bait", and a key with nothing set says "Not set" in place of "Off". In Chinese, the name a new preset gets now matches the New preset button.
+
 ## 0.6.12
 
 - Catch odds now count the Self-Production difficulty setting. Before, they showed too high a chance on Difficult and Barren.

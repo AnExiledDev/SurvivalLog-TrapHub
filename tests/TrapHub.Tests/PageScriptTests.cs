@@ -330,7 +330,7 @@ public class PageScriptTests
     {
         var page = new PageScript();
 
-        page.Run(PageWords.Script(isChinese: true));
+        page.Run(Texts.Words.Script(isChinese: true));
         page.Open(TrapView.Ready(Home().World, TwoPresets(), Settings));
 
         Assert.Equal(Texts.Page.Single(w => w.Key == "tabTraps").Phrase.Zh, page.Text("panelButton('tab','traps').textContent"));

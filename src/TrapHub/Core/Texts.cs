@@ -9,7 +9,7 @@ public static class Texts
     private const string Log = "BepInEx/LogOutput.log";
 
     public static readonly Phrase FirstPresetName = new("Any universal bait", "任意广谱诱饵");
-    public static readonly Phrase NewPresetName = new("New preset", "新预设");
+    public static readonly Phrase NewPresetName = new("New preset", "新建预设");
 
     public static readonly Phrase NoGame = new("Load a game first.", "请先载入游戏。");
     public static readonly Phrase NotReady = new("Can't manage traps right now: {0}.", "现在无法管理陷阱：{0}。");
@@ -19,17 +19,17 @@ public static class Texts
     public static readonly Phrase ReadFailed = new("the traps could not be read, see " + Log, "无法读取陷阱，详见 " + Log);
     public static readonly Phrase PresetsNotRead = new("your presets in trap-hub.json could not be read. Close any program that has it open, and Trap Hub will try again within 10 seconds. See " + Log, "无法读取 trap-hub.json 中的预设。请关闭打开它的程序，Trap Hub 会在 10 秒内重试。详见 " + Log);
     public static readonly Phrase Gone = new("That trap is gone.", "这个陷阱已经不在了。");
-    public static readonly Counted BaitedCount = new(new("Baited 1 trap.", "已为 {0} 个陷阱布饵。"), new("Baited {0} traps.", "已为 {0} 个陷阱布饵。"));
-    public static readonly Counted AutoBaited = new(new("Auto re-bait: baited 1 trap.", "自动布饵：已为 {0} 个陷阱布饵。"), new("Auto re-bait: baited {0} traps.", "自动布饵：已为 {0} 个陷阱布饵。"));
-    public static readonly Counted HadNoBait = new(new("1 trap had no allowed bait left.", "{0} 个陷阱没有可用的允许诱饵。"), new("{0} traps had no allowed bait left.", "{0} 个陷阱没有可用的允许诱饵。"));
-    public static readonly Counted GameRefused = new(new("The game would not let Trap Hub handle 1 trap.", "游戏不允许 Trap Hub 处理 {0} 个陷阱。"), new("The game would not let Trap Hub handle {0} traps.", "游戏不允许 Trap Hub 处理 {0} 个陷阱。"));
+    public static readonly Counted BaitedCount = new(new("Baited {0} trap.", "已为 {0} 个陷阱布饵。"), new("Baited {0} traps.", "已为 {0} 个陷阱布饵。"));
+    public static readonly Counted AutoBaited = new(new("Auto re-bait: baited {0} trap.", "自动布饵：已为 {0} 个陷阱布饵。"), new("Auto re-bait: baited {0} traps.", "自动布饵：已为 {0} 个陷阱布饵。"));
+    public static readonly Counted HadNoBait = new(new("{0} trap had no allowed bait left.", "{0} 个陷阱没有可用的允许诱饵。"), new("{0} traps had no allowed bait left.", "{0} 个陷阱没有可用的允许诱饵。"));
+    public static readonly Counted GameRefused = new(new("The game would not let Trap Hub handle {0} trap.", "游戏不允许 Trap Hub 处理 {0} 个陷阱。"), new("The game would not let Trap Hub handle {0} traps.", "游戏不允许 Trap Hub 处理 {0} 个陷阱。"));
     public static readonly Phrase BaitedOne = new("{0} baited with {1}.", "{0}已放置{1}作诱饵。");
     public static readonly Phrase NothingToBait = new("Every trap that can take bait has some.", "所有可布饵的陷阱都已有诱饵。");
     public static readonly Phrase AlreadyBaited = new("{0} already has bait.", "{0}已有诱饵。");
     public static readonly Phrase CantBait = new("{0} can't take bait now.", "{0}现在无法放置诱饵。");
     public static readonly Phrase NoPreset = new("{0} has no bait preset. Pick one in the Traps tab.", "{0}没有诱饵预设。请在「陷阱」页选择一个。");
     public static readonly Phrase NoBaitLeft = new("No allowed bait left for {0} (preset {1}).", "{0}没有可用的允许诱饵（预设「{1}」）。");
-    public static readonly Counted Taking = new(new("Collecting from 1 trap.", "正在从 {0} 个陷阱拾取猎物。"), new("Collecting from {0} traps on {1} floors.", "正在从 {0} 个陷阱拾取猎物（{1} 个楼层）。"));
+    public static readonly Counted Taking = new(new("Collecting from {0} trap.", "正在从 {0} 个陷阱拾取猎物。"), new("Collecting from {0} traps on {1} floors.", "正在从 {0} 个陷阱拾取猎物（{1} 个楼层）。"));
     public static readonly Phrase TakingOneFloor = new("Collecting from {0} traps on 1 floor.", "正在从 {0} 个陷阱拾取猎物（1 个楼层）。");
     public static readonly Phrase NothingToTake = new("No catches to collect.", "没有可拾取的猎物。");
     public static readonly Phrase AlreadyTaking = new("No new catches to collect. Already queued: {0}.", "没有新的猎物可拾取。已在队列中：{0} 个。");
@@ -45,13 +45,13 @@ public static class Texts
     public static readonly Phrase PresetSaved = new("Preset {0} saved.", "预设「{0}」已保存。");
     public static readonly Phrase PresetDeleted = new("Preset {0} deleted.", "预设「{0}」已删除。");
     public static readonly Phrase PresetBad = new("That preset could not be read.", "无法读取该预设。");
-    public static readonly Counted AssignedOwn = new(new("1 trap now uses {1}.", "{0} 个陷阱现在使用「{1}」。"), new("{0} traps now use {1}.", "{0} 个陷阱现在使用「{1}」。"));
-    public static readonly Counted AssignedDefault = new(new("1 trap now uses its type's default.", "{0} 个陷阱现在使用类型默认预设。"), new("{0} traps now use their type's default.", "{0} 个陷阱现在使用类型默认预设。"));
+    public static readonly Counted AssignedOwn = new(new("{0} trap now uses {1}.", "{0} 个陷阱现在使用「{1}」。"), new("{0} traps now use {1}.", "{0} 个陷阱现在使用「{1}」。"));
+    public static readonly Counted AssignedDefault = new(new("{0} trap now uses its type's default.", "{0} 个陷阱现在使用类型默认预设。"), new("{0} traps now use their type's default.", "{0} 个陷阱现在使用类型默认预设。"));
     public static readonly Phrase NoSave = new("Trap choices are kept per save, and this game has no save yet. Save the game first.", "陷阱的预设选择按存档保存，而这局游戏还没有存档。请先保存游戏。");
     public static readonly Phrase NotRead = new("trap-hub.json could not be read, so nothing was changed. Close any program that has it open and try again. See " + Log + ".", "无法读取 trap-hub.json，所以没有做任何更改。请关闭打开它的程序后重试。详见 " + Log + "。");
     public static readonly Phrase NotSaved = new("trap-hub.json could not be written, so the change lasts until the game is closed. See " + Log + ".", "无法写入 trap-hub.json，更改只在关闭游戏前有效。详见 " + Log + "。");
-    public static readonly Counted AllowedCount = new(new("1 bait allowed.", "已允许 {0} 种诱饵。"), new("{0} baits allowed.", "已允许 {0} 种诱饵。"));
-    public static readonly Counted BlockedCount = new(new("1 bait blocked.", "已禁止 {0} 种诱饵。"), new("{0} baits blocked.", "已禁止 {0} 种诱饵。"));
+    public static readonly Counted AllowedCount = new(new("{0} bait allowed.", "已允许 {0} 种诱饵。"), new("{0} baits allowed.", "已允许 {0} 种诱饵。"));
+    public static readonly Counted BlockedCount = new(new("{0} bait blocked.", "已禁止 {0} 种诱饵。"), new("{0} baits blocked.", "已禁止 {0} 种诱饵。"));
     public static readonly Phrase SoundSet = new("{0}: {1}.", "{0}：{1}。");
     public static readonly Phrase SoundsElsewhere = new("Quiet Traps is installed, so it handles catch sounds.", "已安装 Quiet Traps，捕获声音由它处理。");
 
@@ -113,7 +113,7 @@ public static class Texts
         ("takeOnly", new("Collect only ({0})", "只拾取（{0}）")),
         ("baitOnly", new("Bait only ({0})", "只布饵（{0}）")),
         ("tCollect", new("Collect", "拾取")),
-        ("tBait", new("Bait", "布饵")),
+        ("tBait", new("Set bait", "布饵")),
         ("tNoBaitLeft", new("No bait left", "没有可用诱饵")),
         ("tNoBaitLeftSub", new("Allow more bait, or add some to its preset", "允许更多诱饵，或在预设中添加诱饵")),
         ("tBreaks", new("Breaks soon", "即将损坏")),
@@ -192,7 +192,7 @@ public static class Texts
         ("keyCheckNote", new("Collects every catch, then baits every empty trap from its bait preset.", "拾取所有猎物，再按诱饵预设为空陷阱布饵。")),
         ("keyWindow", new("Open Trap Hub", "打开 Trap Hub")),
         ("keyWindowNote", new("Change the keys in the mod config: PanelKey, PanelKeyShift and CheckKey.", "在模组配置中修改按键：PanelKey、PanelKeyShift 和 CheckKey。")),
-        ("keyOff", new("Off", "未设置")),
+        ("keyOff", new("Not set", "未设置")),
         ("footWindow", new("this window", "此窗口")),
         ("keyNone", new("No key is set. Use the trap button on the left of the screen.", "未设置按键。请使用屏幕左侧的陷阱按钮。")),
         ("presetFile", new("Presets and allowed bait are kept in BepInEx/config/trap-hub.json, shared by every save.", "预设和允许的诱饵保存在 BepInEx/config/trap-hub.json，所有存档共用。")),
@@ -225,4 +225,7 @@ public static class Texts
         ("hFillIdle", new("Nothing to re-bait: every trap that takes bait has some.", "无需补饵：所有能放诱饵的陷阱都已有诱饵。")),
         ("hFillNone", new("Traps with no bait left to use: {0}.", "没有可用诱饵的陷阱：{0} 个。")),
     };
+
+    /// <summary>The words page.js reads by name, sent in the game's language and again when the translation changes.</summary>
+    public static readonly ExiledToolkit.Web.PageWords Words = new("window.__sltraphubWords", Page);
 }
