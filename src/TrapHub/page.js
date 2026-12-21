@@ -68,7 +68,7 @@
     own: 'You have {0}', notAllowed: 'Not allowed, skipped', lastResort: 'Then any allowed universal bait', rules: 'Rules', source: 'Take bait from',
     srcBag: 'Bag only', srcHome: 'Bag, then home storage', spoilFirst: 'Use the food closest to spoiling first', auto: 'Auto re-bait',
     autoOff: 'Off', autoNearby: 'On my floor', autoAlways: 'Always', autoNote: 'Baits empty traps from this preset without you walking over to them.',
-    defaultFor: 'Default for', save: 'Save', delete: 'Delete', addBait: 'Add a bait', search: 'Search', usedBy: 'Traps using it',
+    defaultFor: 'Default for', defaultForList: 'Default for {0}', listComma: ', ', clause: '{0}, {1}', save: 'Save', delete: 'Delete', addBait: 'Add a bait', search: 'Search', usedBy: 'Traps using it',
     usedNone: 'No trap uses this preset yet.', more: '{0} more. Search to narrow the list.', unsaved: 'Unsaved changes', tabAllowed: 'Allowed bait',
     allowedNote: 'Trap Hub only puts bait you allow here in your traps. Everything starts blocked.', fOwned: 'I own', fAllowed: 'Allowed',
     fBlocked: 'Blocked', fInPreset: 'In a preset', kUniversal: 'Universal', kPreference: 'Preference', kSpecialized: 'Specialized',
@@ -585,7 +585,7 @@
       if (n && seen.indexOf(n) < 0) seen.push(n);
     });
 
-    return seen.slice(0, MAX_NAMES).join(', ') + (seen.length > MAX_NAMES ? ' +' + (seen.length - MAX_NAMES) : '');
+    return seen.slice(0, MAX_NAMES).join(say('listComma')) + (seen.length > MAX_NAMES ? ' +' + (seen.length - MAX_NAMES) : '');
   }
 
   // What Check traps does to a trap: line up a walk to collect its catch, put bait in it, or both.
@@ -938,8 +938,8 @@
     if (collect.length) scroll.appendChild(todo(collect.length, say('tCollect'), names(preyIcons.map(function (p) { return p.name; })), preyIcons));
     if (bait.length) scroll.appendChild(todo(bait.length, say('tBait'), names(bait.map(function (t) { return roomTitle(t) + ': ' + baitOf(t.next).name; })), bait.map(function (t) { return baitOf(t.next); })));
     if (noBait.length) scroll.appendChild(todo(noBait.length, say('tNoBaitLeft'), say('tNoBaitLeftSub'), null, 'th-red'));
-    if (worn.length) scroll.appendChild(todo(worn.length, say('tBreaks'), names(worn.map(function (t) { return typeOf(t.type).name + ', ' + (t.room || '?'); })), null, 'th-or'));
-    if (halted.length) scroll.appendChild(todo(halted.length, say('stHalted'), names(halted.map(function (t) { return typeOf(t.type).name + ', ' + (t.room || '?'); })), null, 'th-dim'));
+    if (worn.length) scroll.appendChild(todo(worn.length, say('tBreaks'), names(worn.map(function (t) { return say('clause', typeOf(t.type).name, t.room || '?'); })), null, 'th-or'));
+    if (halted.length) scroll.appendChild(todo(halted.length, say('stHalted'), names(halted.map(function (t) { return say('clause', typeOf(t.type).name, t.room || '?'); })), null, 'th-dim'));
     if (!need) scroll.appendChild(el('div', 'th-none', say('allFine')));
 
     // The buttons stay pressable with nothing to do: a press then says so.
@@ -1132,7 +1132,7 @@
 
     p.steps.slice(0, 6).forEach(function (s) { icons.appendChild(icon(baitOf(s.item), 'th-i22')); });
 
-    if ((p.types || []).length) notes.push(say('defaultFor') + ' ' + p.types.map(function (t) { return typeOf(t).name; }).join(', '));
+    if ((p.types || []).length) notes.push(say('defaultForList', p.types.map(function (t) { return typeOf(t).name; }).join(say('listComma'))));
 
     notes.push(sayN('nTraps', used));
 

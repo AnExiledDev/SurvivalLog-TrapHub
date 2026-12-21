@@ -18,11 +18,13 @@ public class PageScriptTests
 
     private static PresetBook TwoPresets() => Book(new[] { Carrot }, Preset("p1", Step(Carrot)), Preset("p2", Step(Meat)));
 
-    private static PageScript Opened(FakeGame? game = null, PresetBook? book = null)
+    private static PageScript Opened(FakeGame? game = null, PresetBook? book = null, bool isChinese = false)
     {
         game ??= Home();
 
         var page = new PageScript();
+
+        if (isChinese) page.Run(Texts.Words.Script(isChinese: true));
 
         page.Catalog(CatalogView.Write(game.World.Catalog));
         page.Open(TrapView.Ready(game.World, book ?? TwoPresets(), Settings));
@@ -119,6 +121,35 @@ public class PageScriptTests
         page.Click("panel().querySelectorAll('.th-todo')[0]");
 
         Assert.Equal("1,2,3", ListedTraps(page));
+    }
+
+    // Each full trap reads as its type and room, and the traps are a list. Chinese joins both with its own commas.
+    [Theory]
+    [InlineData(false, "Live Capture Cage, Pantry, Simple Bird Net, Attic")]
+    [InlineData(true, "Live Capture Cage\uff0cPantry\u3001Simple Bird Net\uff0cAttic")]
+    public void The_full_traps_on_the_needs_list_join_the_way_the_game_language_does(bool isChinese, string expected)
+    {
+        var game = new FakeGame
+        {
+            Traps = { T(1, state: TrapState.Halted, bait: Carrot), T(2, type: Net, room: Attic, state: TrapState.Halted, bait: Seeds) },
+            Stock = { Bag(1, Carrot, 5) },
+        };
+        var page = Opened(game, isChinese: isChinese);
+
+        Assert.Contains(expected, page.Text("panel().querySelectorAll('.th-todo').map(function (n) { return n.textContent; }).join('|')"));
+    }
+
+    // A preset card names the trap types it is the default for in one line per language.
+    [Theory]
+    [InlineData(false, "Default for Live Capture Cage, Simple Bird Net, Simple Mousetrap, Auto Trap Cage")]
+    [InlineData(true, "\u9ed8\u8ba4\u7528\u4e8eLive Capture Cage\u3001Simple Bird Net\u3001Simple Mousetrap\u3001Auto Trap Cage")]
+    public void A_preset_card_lists_its_trap_types_the_way_the_game_language_does(bool isChinese, string expected)
+    {
+        var page = Opened(isChinese: isChinese);
+
+        ShowTab(page, "bait");
+
+        Assert.StartsWith(expected, page.Text("panel().querySelector('.th-pcard').querySelector('.th-wh').textContent"));
     }
 
     [Fact]

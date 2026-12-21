@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.16
+
+- Made for Survival Log 1.2.24510. Needs Exiled's Toolkit 0.38.0 or newer.
+- In Chinese, the trap lists under Needs you and the trap types on a bait preset use the Chinese commas.
+
 ## 0.6.15
 
 - Made for Survival Log 1.2.24510. Needs Exiled's Toolkit 0.38.0 or newer.
