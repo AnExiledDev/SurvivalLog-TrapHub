@@ -29,8 +29,7 @@ public static class Texts
     public static readonly Phrase CantBait = new("{0} can't take bait now.", "{0}现在无法放置诱饵。");
     public static readonly Phrase NoPreset = new("{0} has no bait preset. Pick one in the Traps tab.", "{0}没有诱饵预设。请在「陷阱」页选择一个。");
     public static readonly Phrase NoBaitLeft = new("No allowed bait left for {0} (preset {1}).", "{0}没有可用的允许诱饵（预设「{1}」）。");
-    public static readonly Phrase TakingOne = new("Collecting from 1 trap.", "正在从 1 个陷阱拾取猎物。");
-    public static readonly Counted TakingOneFloor = new(new("Collecting from {0} trap on 1 floor.", "正在从 {0} 个陷阱拾取猎物（1 个楼层）。"), new("Collecting from {0} traps on 1 floor.", "正在从 {0} 个陷阱拾取猎物（1 个楼层）。"));
+    public static readonly Counted TakingOneFloor = new(new("Collecting from {0} trap.", "正在从 {0} 个陷阱拾取猎物。"), new("Collecting from {0} traps on 1 floor.", "正在从 {0} 个陷阱拾取猎物（1 个楼层）。"));
     public static readonly Counted Taking = new(new("Collecting from {0} trap on {1} floors.", "正在从 {0} 个陷阱拾取猎物（{1} 个楼层）。"), new("Collecting from {0} traps on {1} floors.", "正在从 {0} 个陷阱拾取猎物（{1} 个楼层）。"));
     public static readonly Phrase NothingToTake = new("No catches to collect.", "没有可拾取的猎物。");
     public static readonly Phrase AlreadyTaking = new("No new catches to collect. Already queued: {0}.", "没有新的猎物可拾取。已在队列中：{0} 个。");

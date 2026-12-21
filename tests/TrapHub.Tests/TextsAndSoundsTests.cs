@@ -94,6 +94,7 @@ public class TextsAndSoundsTests
     public void Counts_of_one_read_as_one_never_as_s_in_brackets()
     {
         Assert.Equal("Collecting from 1 trap.", TrapMessages.Describe(new TrapOutcome.Taking(1, 1, 0), isChinese: false));
+        Assert.Equal("正在从 1 个陷阱拾取猎物。", TrapMessages.Describe(new TrapOutcome.Taking(1, 1, 0), isChinese: true));
         Assert.Equal("Collecting from 3 traps on 1 floor.", TrapMessages.Describe(new TrapOutcome.Taking(3, 1, 0), isChinese: false));
         Assert.Equal("Collecting from 3 traps on 2 floors.", TrapMessages.Describe(new TrapOutcome.Taking(3, 2, 0), isChinese: false));
         Assert.Equal("Baited 2 traps. 1 trap had no allowed bait left. The game would not let Trap Hub handle 1 trap.", TrapMessages.Describe(new TrapOutcome.Baited(2, 1, 1), isChinese: false));
