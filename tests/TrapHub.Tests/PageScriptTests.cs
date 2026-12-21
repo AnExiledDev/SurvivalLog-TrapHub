@@ -46,6 +46,23 @@ public class PageScriptTests
     }
 
     [Fact]
+    public void Counts_of_one_trap_read_as_one()
+    {
+        var game = new FakeGame
+        {
+            Traps = { T(1, prey: Rabbit, state: TrapState.Prey), T(2, bait: Carrot), T(3, floor: 2, bait: Carrot) },
+            Stock = { Bag(1, Carrot, 5) },
+        };
+        var page = Opened(game);
+
+        Assert.Equal("3 traps \u00b7 1 needs you", page.Text("panel().querySelector('.th-whd').querySelector('small').textContent"));
+        var heads = page.Text("panel().querySelectorAll('.th-grp-h').map(function (n) { return n.querySelector('span').textContent; }).join('|')").Split('|');
+
+        Assert.Contains("Floor 2 \u00b7 1 trap", heads);
+        Assert.Contains("Floor 1 \u00b7 2 traps", heads);
+    }
+
+    [Fact]
     public void The_show_choice_and_the_search_narrow_the_list()
     {
         var page = Opened();

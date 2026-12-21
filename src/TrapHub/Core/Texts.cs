@@ -29,8 +29,9 @@ public static class Texts
     public static readonly Phrase CantBait = new("{0} can't take bait now.", "{0}现在无法放置诱饵。");
     public static readonly Phrase NoPreset = new("{0} has no bait preset. Pick one in the Traps tab.", "{0}没有诱饵预设。请在「陷阱」页选择一个。");
     public static readonly Phrase NoBaitLeft = new("No allowed bait left for {0} (preset {1}).", "{0}没有可用的允许诱饵（预设「{1}」）。");
-    public static readonly Counted Taking = new(new("Collecting from {0} trap.", "正在从 {0} 个陷阱拾取猎物。"), new("Collecting from {0} traps on {1} floors.", "正在从 {0} 个陷阱拾取猎物（{1} 个楼层）。"));
-    public static readonly Phrase TakingOneFloor = new("Collecting from {0} traps on 1 floor.", "正在从 {0} 个陷阱拾取猎物（1 个楼层）。");
+    public static readonly Phrase TakingOne = new("Collecting from 1 trap.", "正在从 1 个陷阱拾取猎物。");
+    public static readonly Counted TakingOneFloor = new(new("Collecting from {0} trap on 1 floor.", "正在从 {0} 个陷阱拾取猎物（1 个楼层）。"), new("Collecting from {0} traps on 1 floor.", "正在从 {0} 个陷阱拾取猎物（1 个楼层）。"));
+    public static readonly Counted Taking = new(new("Collecting from {0} trap on {1} floors.", "正在从 {0} 个陷阱拾取猎物（{1} 个楼层）。"), new("Collecting from {0} traps on {1} floors.", "正在从 {0} 个陷阱拾取猎物（{1} 个楼层）。"));
     public static readonly Phrase NothingToTake = new("No catches to collect.", "没有可拾取的猎物。");
     public static readonly Phrase AlreadyTaking = new("No new catches to collect. Already queued: {0}.", "没有新的猎物可拾取。已在队列中：{0} 个。");
     public static readonly Phrase NothingToCheck = new("Nothing to check: no catches waiting and every trap that can take bait has some.", "无需巡查：没有待拾取的猎物，所有可布饵的陷阱都已有诱饵。");
@@ -68,9 +69,6 @@ public static class Texts
         ("tabTraps", new("Traps", "陷阱")),
         ("tabBait", new("Bait", "诱饵")),
         ("tabSettings", new("Settings", "设置")),
-        ("nTrap", new("1 trap", "1 个陷阱")),
-        ("nTraps", new("{0} traps", "{0} 个陷阱")),
-        ("sumNeed", new("{0} need you", "{0} 个需要处理")),
         ("floor", new("Floor {0}", "{0} 楼")),
         ("here", new("You are here", "你在这里")),
         ("stArmed", new("Armed", "已布置")),
@@ -81,7 +79,6 @@ public static class Texts
         ("next", new("Re-bait uses: {0}", "布饵将使用：{0}")),
         ("nextShort", new("Empty, will use {0}", "空置，将使用{0}")),
         ("nextNone", new("No allowed bait left for its preset", "该预设没有可用的允许诱饵")),
-        ("catches", new("{0} catches left", "还能捕获 {0} 次")),
         ("breaks", new("Breaks on its next catch", "下次捕获后损坏")),
         ("store", new("Catches stored: {0}", "已储存的猎物：{0}")),
         ("queued", new("Queued", "已排队")),
@@ -213,9 +210,6 @@ public static class Texts
         ("hRebaitOn", new("RE-BAIT IS ON", "布饵已开启")),
         ("hRefill", new("Refill traps you empty", "为拾取后的陷阱补饵")),
         ("hRefillWith", new("refill with", "补饵：")),
-        ("hFoot", new("{0} traps on {1} floors, starting with this floor", "{1} 个楼层的 {0} 个陷阱，从本层开始")),
-        ("hFootOneFloor", new("{0} traps on 1 floor", "1 个楼层的 {0} 个陷阱")),
-        ("hFootOne", new("1 trap", "1 个陷阱")),
         ("hIdle", new("Nothing to check: every trap is armed and baited.", "无需巡查：所有陷阱都已布置并有诱饵。")),
         ("hSkipBreaks", new("{0} in {1} breaks on its next catch, so it is emptied but not re-baited.", "{1}的{0}下次捕获就会损坏，只拾取不补饵。")),
         ("hSkipNoBait", new("{0} in {1} has no bait left, so it is skipped.", "{1}的{0}没有可用诱饵，将被跳过。")),
@@ -226,6 +220,16 @@ public static class Texts
         ("hFillNone", new("Traps with no bait left to use: {0}.", "没有可用诱饵的陷阱：{0} 个。")),
     };
 
+    /// <summary>Lines page.js shows with a count, by name. The count is {0}.</summary>
+    public static readonly IReadOnlyList<(string Key, Counted Counted)> PageCounts = new (string, Counted)[]
+    {
+        ("nTraps", new(new("{0} trap", "{0} 个陷阱"), new("{0} traps", "{0} 个陷阱"))),
+        ("sumNeed", new(new("{0} needs you", "{0} 个需要处理"), new("{0} need you", "{0} 个需要处理"))),
+        ("catches", new(new("{0} catch left", "还能捕获 {0} 次"), new("{0} catches left", "还能捕获 {0} 次"))),
+        ("hFootOneFloor", new(new("{0} trap on 1 floor", "1 个楼层的 {0} 个陷阱"), new("{0} traps on 1 floor", "1 个楼层的 {0} 个陷阱"))),
+        ("hFoot", new(new("{0} trap on {1} floors, starting with this floor", "{1} 个楼层的 {0} 个陷阱，从本层开始"), new("{0} traps on {1} floors, starting with this floor", "{1} 个楼层的 {0} 个陷阱，从本层开始"))),
+    };
+
     /// <summary>The words page.js reads by name, sent in the game's language and again when the translation changes.</summary>
-    public static readonly ExiledToolkit.Web.PageWords Words = new("window.__sltraphubWords", Page);
+    public static readonly ExiledToolkit.Web.PageWords Words = new("window.__sltraphubWords", Page, PageCounts);
 }

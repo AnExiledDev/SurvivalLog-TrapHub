@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.14
+
+- Made for Survival Log 1.2.24510. Needs Exiled's Toolkit 0.38.0 or newer.
+- The window's header now reads "1 needs you" in place of "1 need you".
+- In Chinese, messages no longer put spaces between sentences.
+
 ## 0.6.13
 
 - Made for Survival Log 1.2.24510. Needs Exiled's Toolkit 0.34.0 or newer.

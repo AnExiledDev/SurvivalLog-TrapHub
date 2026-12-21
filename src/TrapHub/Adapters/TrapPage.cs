@@ -26,6 +26,7 @@ internal sealed class TrapPage
         _page = new WebPage(typeof(TrapPage).Assembly, ScriptResource, Global, PageCommand.Prefix + "noscript", log)
         {
             Words = Texts.Words.Script,
+            ToolkitScripts = new[] { WebPage.Text },
         };
     }
 

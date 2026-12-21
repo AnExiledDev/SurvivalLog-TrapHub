@@ -322,6 +322,16 @@ public class HudPanelTests
     }
 
     [Fact]
+    public void One_trap_to_check_is_said_as_one_with_its_number_in_bold()
+    {
+        var game = new FakeGame { Traps = { T(2, prey: Rabbit) }, Stock = { Bag(1, Carrot, 5) } };
+        var page = Panel(game, isRebait: false);
+
+        Assert.Equal("1 trap", page.Text("hudPage().querySelector('.th-plan-foot').textContent"));
+        Assert.Equal("1", page.Text("hudPage().querySelector('.th-plan-foot').querySelector('b').textContent"));
+    }
+
+    [Fact]
     public void A_bound_check_key_shows_in_the_check_tip()
     {
         var page = Panel(Home(), isRebait: true, checkKey: "J");

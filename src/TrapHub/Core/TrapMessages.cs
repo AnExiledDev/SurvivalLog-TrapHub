@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ExiledToolkit.Kit;
 
 namespace TrapHub.Core;
 
@@ -41,7 +42,7 @@ public static class TrapMessages
         if (baited.NoBait > 0) parts.Add(Texts.HadNoBait.Say(isChinese, baited.NoBait));
         if (baited.RefusedCount > 0) parts.Add(Texts.GameRefused.Say(isChinese, baited.RefusedCount));
 
-        return string.Join(" ", parts);
+        return JoinTexts.Sentences(isChinese, parts);
     }
 
     /// <summary>Only the halves that did something are told, so a check with nothing to collect talks about bait alone.</summary>
@@ -54,15 +55,16 @@ public static class TrapMessages
         if (isTakeIdle) return Describe(check.Bait, isChinese);
         if (isBaitIdle) return Describe(check.Take, isChinese);
 
-        return Describe(check.Take, isChinese) + " " + Describe(check.Bait, isChinese);
+        return JoinTexts.Sentences(isChinese, new[] { Describe(check.Take, isChinese), Describe(check.Bait, isChinese) });
     }
 
     private static string Taking(TrapOutcome.Taking taking, bool isChinese)
     {
         var text = taking.Count == 0 ? Texts.NothingToTake.Pick(isChinese)
-            : taking.Count > 1 && taking.Floors == 1 ? Texts.TakingOneFloor.Say(isChinese, taking.Count)
+            : taking.Count == 1 ? Texts.TakingOne.Pick(isChinese)
+            : taking.Floors == 1 ? Texts.TakingOneFloor.Say(isChinese, taking.Count)
             : Texts.Taking.Say(isChinese, taking.Count, taking.Floors);
 
-        return taking.RefusedCount > 0 ? text + " " + Texts.GameRefused.Say(isChinese, taking.RefusedCount) : text;
+        return taking.RefusedCount > 0 ? JoinTexts.Sentences(isChinese, new[] { text, Texts.GameRefused.Say(isChinese, taking.RefusedCount) }) : text;
     }
 }

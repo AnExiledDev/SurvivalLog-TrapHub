@@ -27,7 +27,7 @@ Trap Hub does everything Trapline does, so install only one of them.
 
 - Survival Log 1.2.24510. The mod is built for this version, and a game update can break it until the mod is updated.
 - The [BepInEx Pack for Survival Log](https://www.nexusmods.com/survivallog/mods/12), the BepInEx 6 (IL2CPP) build for the game.
-- [Exiled's Toolkit](https://github.com/AnExiledDev/SurvivalLog-ExiledToolkit) 0.34.0 or newer. Trap Hub does not load without it. The Toolkit does several things for Trap Hub:
+- [Exiled's Toolkit](https://github.com/AnExiledDev/SurvivalLog-ExiledToolkit) 0.38.0 or newer. Trap Hub does not load without it. The Toolkit does several things for Trap Hub:
   - It turns off Trap Hub's keys while you type.
   - It shows Trap Hub's messages as toasts while the window is closed.
   - It applies settings you change on the Mod Manager's Mods screen without a restart.

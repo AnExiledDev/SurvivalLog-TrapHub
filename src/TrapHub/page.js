@@ -51,9 +51,9 @@
   var CONFIRMED = { dismantle: true, deletepreset: true };
   // The plugin hands over the words in the game's language before every call (Texts.cs); English stands in until then.
   var ENGLISH = {
-    tabTraps: 'Traps', tabBait: 'Bait', tabSettings: 'Settings', nTrap: '1 trap', nTraps: '{0} traps', sumNeed: '{0} need you',
+    tabTraps: 'Traps', tabBait: 'Bait', tabSettings: 'Settings', 'nTraps.one': '{0} trap', nTraps: '{0} traps', 'sumNeed.one': '{0} needs you', sumNeed: '{0} need you',
     floor: 'Floor {0}', here: 'You are here', stArmed: 'Armed', stPrey: 'Prey', stNoBait: 'No bait', stHalted: 'Full', caught: 'Caught: {0}',
-    next: 'Re-bait uses: {0}', nextShort: 'Empty, will use {0}', nextNone: 'No allowed bait left for its preset', catches: '{0} catches left',
+    next: 'Re-bait uses: {0}', nextShort: 'Empty, will use {0}', nextNone: 'No allowed bait left for its preset', 'catches.one': '{0} catch left', catches: '{0} catches left',
     breaks: 'Breaks on its next catch', store: 'Catches stored: {0}', queued: 'Queued', take: 'Take', rebait: 'Re-bait', dismantle: 'Dismantle',
     confirm: 'Sure?', preset: 'Bait preset', typeDefault: 'Default ({0})', useDefault: 'Default', ownPick: 'Custom', none: 'None',
     empty: 'No traps placed at home yet.', noMatch: 'No traps match.', keepN: 'keep {0}', notTaken: 'This trap can\'t use this bait',
@@ -84,7 +84,7 @@
     keyNone: 'No key is set. Use the trap button on the left of the screen.',
     presetFile: 'Presets and allowed bait are kept in BepInEx/config/trap-hub.json, shared by every save.', escClose: 'Esc to close',
     tip: 'Your traps: catches, bait and wear',
-    hEmpty: 'empty, will use', hNoBait: 'empty, no bait left', hWornOut: 'worn out, repair or replace', hFull: 'full, collect to restart', hLeft: '{0} left', hStored: 'Stored catch', hNextCheck: 'Next check:', hPrey: '{0} prey', hToBait: '{0} to bait', hWorn: '{0} about to break', hCollect: 'Collect {0}', hBaitWith: 'Bait with {0}', hRebaitOn: 'RE-BAIT IS ON', hRefill: 'Refill traps you empty', hRefillWith: 'refill with', hFoot: '{0} traps on {1} floors, starting with this floor', hFootOneFloor: '{0} traps on 1 floor', hFootOne: '1 trap', hIdle: 'Nothing to check: every trap is armed and baited.', hSkipBreaks: '{0} in {1} breaks on its next catch, so it is emptied but not re-baited.', hSkipNoBait: '{0} in {1} has no bait left, so it is skipped.', hSkipMore: '{0} more skipped.',
+    hEmpty: 'empty, will use', hNoBait: 'empty, no bait left', hWornOut: 'worn out, repair or replace', hFull: 'full, collect to restart', hLeft: '{0} left', hStored: 'Stored catch', hNextCheck: 'Next check:', hPrey: '{0} prey', hToBait: '{0} to bait', hWorn: '{0} about to break', hCollect: 'Collect {0}', hBaitWith: 'Bait with {0}', hRebaitOn: 'RE-BAIT IS ON', hRefill: 'Refill traps you empty', hRefillWith: 'refill with', 'hFoot.one': '{0} trap on {1} floors, starting with this floor', hFoot: '{0} traps on {1} floors, starting with this floor', 'hFootOneFloor.one': '{0} trap on 1 floor', hFootOneFloor: '{0} traps on 1 floor', hIdle: 'Nothing to check: every trap is armed and baited.', hSkipBreaks: '{0} in {1} breaks on its next catch, so it is emptied but not re-baited.', hSkipNoBait: '{0} in {1} has no bait left, so it is skipped.', hSkipMore: '{0} more skipped.',
     hRebaitAll: 'Re-bait traps', hFillFoot: 'Traps getting bait now: {0}. Catches stay in the traps.',
     hFillIdle: 'Nothing to re-bait: every trap that takes bait has some.', hFillNone: 'Traps with no bait left to use: {0}.'
   };
@@ -105,24 +105,28 @@
   var catalogSeq = 0;
   var hasReportedHudPlaced = false;
 
+  function words() {
+    return window.__sltraphubWords || ENGLISH;
+  }
+
   function say(key) {
-    var words = window.__sltraphubWords || ENGLISH;
-    var text = words[key] || ENGLISH[key] || key;
+    var text = words()[key] || ENGLISH[key] || key;
 
     for (var i = 1; i < arguments.length; i++) text = text.split('{' + (i - 1) + '}').join(String(arguments[i]));
 
     return text;
   }
 
-  // A phrase with its number picked out, as in "3 need you": the number is bold, the rest is plain.
-  function sayCount(key, count) {
-    var parts = say(key).split('{0}');
-
-    return put(el('span'), text(parts[0]), el('b', '', String(count)), text(parts.slice(1).join('{0}')));
+  // A count by name, worded for that number: "1 trap", "2 traps", or a translation's form for it.
+  function sayN(key, count) {
+    return window.ExiledText.countNamed(words(), key, count);
   }
 
-  function trapCount(count) {
-    return count === 1 ? say('nTrap') : say('nTraps', count);
+  // A count with its number picked out, as in "3 need you": the number is bold, the rest is plain.
+  function sayCount(key, count) {
+    var parts = window.ExiledText.countNamedLine(words(), key, count).split('{0}');
+
+    return put(el('span'), text(parts[0]), el('b', '', window.ExiledText.number(count)), text(parts.slice(1).join('{0}')));
   }
 
   // Through the Toolkit's bridge. Nothing goes before its page API is there; the page says it is ready once it is.
@@ -670,7 +674,7 @@
 
     var need = traps().filter(needsYou).length;
 
-    ui.sum.appendChild(text(trapCount(traps().length)));
+    ui.sum.appendChild(text(sayN('nTraps', traps().length)));
 
     if (need) put(ui.sum, text(' \u00b7 '), sayCount('sumNeed', need));
   }
@@ -801,7 +805,7 @@
   function groupHead(group) {
     var trap = group.first;
 
-    return put(el('div', 'th-grp-h'), el('b', '', trap.room || '?'), el('span', '', say('floor', trap.floor) + ' \u00b7 ' + trapCount(group.traps.length)),
+    return put(el('div', 'th-grp-h'), el('b', '', trap.room || '?'), el('span', '', say('floor', trap.floor) + ' \u00b7 ' + sayN('nTraps', group.traps.length)),
       trap.floor === state.data.floor ? tag(say('here'), 'th-p-warn th-here') : null);
   }
 
@@ -874,7 +878,7 @@
   }
 
   function wearLine(trap) {
-    var words = trap.catches != null ? (trap.worn ? say('breaks') : say('catches', trap.catches)) : trap.dur + ' / ' + trap.max;
+    var words = trap.catches != null ? (trap.worn ? say('breaks') : sayN('catches', trap.catches)) : trap.dur + ' / ' + trap.max;
 
     return put(el('div', 'th-meta'), durabilityBar(trap), el('span', trap.worn ? 'th-or' : 'th-dim', words));
   }
@@ -929,7 +933,7 @@
     var need = traps().filter(needsYou).length;
     var preyIcons = collect.filter(function (t) { return t.prey; }).map(function (t) { return preyOf(t.prey); });
 
-    scroll.appendChild(section(say('needsYou'), el('span', 'th-r', trapCount(need))));
+    scroll.appendChild(section(say('needsYou'), el('span', 'th-r', sayN('nTraps', need))));
 
     if (collect.length) scroll.appendChild(todo(collect.length, say('tCollect'), names(preyIcons.map(function (p) { return p.name; })), preyIcons));
     if (bait.length) scroll.appendChild(todo(bait.length, say('tBait'), names(bait.map(function (t) { return roomTitle(t) + ': ' + baitOf(t.next).name; })), bait.map(function (t) { return baitOf(t.next); })));
@@ -961,7 +965,7 @@
 
     if (trap.canBait) kv(grid, say('nextBait'), trap.next ? put(el('b'), icon(baitOf(trap.next), 'th-i22'), text(baitOf(trap.next).name), el('span', 'th-dim', say('own', owned(trap.next)))) : el('b', 'th-red', say('nextNone')));
 
-    kv(grid, say('wear'), put(el('b'), durabilityBar(trap), el('span', trap.worn ? 'th-or' : 'th-dim', (trap.worn ? say('breaks') : trap.catches != null ? say('catches', trap.catches) : '') + ' (' + trap.dur + ' / ' + trap.max + ')')));
+    kv(grid, say('wear'), put(el('b'), durabilityBar(trap), el('span', trap.worn ? 'th-or' : 'th-dim', (trap.worn ? say('breaks') : trap.catches != null ? sayN('catches', trap.catches) : '') + ' (' + trap.dur + ' / ' + trap.max + ')')));
 
     scroll.appendChild(grid);
 
@@ -1130,7 +1134,7 @@
 
     if ((p.types || []).length) notes.push(say('defaultFor') + ' ' + p.types.map(function (t) { return typeOf(t).name; }).join(', '));
 
-    notes.push(trapCount(used));
+    notes.push(sayN('nTraps', used));
 
     return put(act(el('div', 'th-pcard' + (p.id === state.presetId ? ' th-on' : '')), 'preset', p.id),
       el('div', 'th-nm', p.name), el('div', 'th-wh', notes.join(' \u00b7 ')), icons.firstChild ? icons : null);
@@ -2050,9 +2054,11 @@
   // "5 traps on 4 floors, starting with this floor" with both numbers bold, whichever order the language puts them in.
   // One floor or one trap gets its own line, so it never reads "1 floors".
   function fillFoot(doc, foot, touched, floors) {
+    var key = touched === 1 ? 'nTraps' : floors === 1 ? 'hFootOneFloor' : 'hFoot';
+
     foot.textContent = '';
 
-    say(touched === 1 ? 'hFootOne' : floors === 1 ? 'hFootOneFloor' : 'hFoot').split(/(\{[01]\})/).forEach(function (part) {
+    window.ExiledText.countNamedLine(words(), key, touched).split(/(\{[01]\})/).forEach(function (part) {
       if (part === '{0}') foot.appendChild(make(doc, 'b', '', String(touched)));
       else if (part === '{1}') foot.appendChild(make(doc, 'b', '', String(floors)));
       else if (part) foot.appendChild(doc.createTextNode(part));
