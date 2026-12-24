@@ -186,7 +186,7 @@ public static class Texts
         ("mOnce", ModeOnce),
         ("mMuted", ModeMuted),
         ("quietTraps", SoundsElsewhere),
-        ("keys", new("Keys", "按键")),
+        ("keys", new("Hotkeys", "按键")),
         ("keyCheck", new("Check traps", "巡查陷阱")),
         ("keyCheckNote", new("Collects every catch, then baits every empty trap from its bait preset.", "拾取所有猎物，再按诱饵预设为空陷阱布饵。")),
         ("keyWindow", new("Open Trap Hub", "打开 Trap Hub")),

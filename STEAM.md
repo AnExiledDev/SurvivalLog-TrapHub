@@ -5,7 +5,7 @@ Required items: Exiled's Toolkit (3857695440) and Mod Manager (3857707463).
 Description (Steam BBCode):
 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857711972][img]https://sldb.core-directive.com/media/steam/needs-bepinex.png?v=2[/img][/url]
 [img]https://sldb.core-directive.com/media/steam/save/1-save-safe.png?v=2[/img]
-[img]https://sldb.core-directive.com/media/steam/languages.png?v=1[/img]
+[img]https://sldb.core-directive.com/media/steam/languages-6.png?v=1[/img]
 [url=https://sldb.core-directive.com/mods/trap-hub/]This mod's page and the install guide in your language / 中文模组页面和安装教程 / 한국어 설치 가이드 / 日本語の導入ガイド / Как установить (на русском) / Guide d'installation en français[/url]
 
 [h2]Before you subscribe[/h2]
@@ -14,7 +14,7 @@ Description (Steam BBCode):
 [*]It also needs [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857695440]Exiled's Toolkit[/url] 0.38.0 or later and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857707463]Mod Manager[/url] 0.22.1 or later. Mod Manager also lets you change the settings in game.[/*]
 [*]BepInEx mods can do anything on your PC, and nobody checks them. Only install mods from authors you trust.[/*]
 [*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857707463]Mod Manager[/url] installs this mod when you subscribe and removes it when you unsubscribe.[/*]
-[*]Made for Survival Log 1.2.24510. A game update can break it until the mod is updated.[/*]
+[*]Made for Survival Log 1.2.24806. A game update can break it until the mod is updated.[/*]
 [/list]
 
 See every trap at home in one window: what each one holds, what bait it gets next, how worn it is and what it is likely to catch. Press Check traps in the game's Home Traps list to collect every catch, then bait every empty trap.
@@ -27,6 +27,7 @@ See every trap at home in one window: what each one holds, what bait it gets nex
 [*][b]Where bait comes from:[/b] Your bag, or your bag and then home storage. Bait you locked in your bag is never used.[/*]
 [*][b]Auto re-bait:[/b] A preset can bait its empty traps without you walking to them.[/*]
 [*][b]Catch odds:[/b] What each trap is likely to catch with its bait, from the game's catch rates and bonuses.[/*]
+[*][b]Six languages:[/b] English, Chinese, Korean, Japanese, Russian and French. Korean, Japanese, Russian and French are machine translations and need Exiled's Toolkit 0.47.0 or later. The game has no French pack, so to get French, pick it in Exiled's Toolkit's Language setting.[/*]
 [/list]
 
 [h2]What it touches[/h2]
@@ -46,7 +47,7 @@ For bugs, send BepInEx\LogOutput.log and, if you turned on LogToFile, BepInEx\tr
 [*]还需要 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857695440]Exiled's Toolkit[/url] 0.38.0 或更高版本和 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857707463]Mod Manager[/url] 0.22.1 或更高版本。Mod Manager 还可以让你在游戏里修改设置。[/*]
 [*]BepInEx 模组能在你的电脑上做任何事，且无人审核。只安装你信任的作者的模组。[/*]
 [*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857707463]Mod Manager[/url] 会在你订阅时自动安装本模组，取消订阅时自动移除。[/*]
-[*]适用于 Survival Log 1.2.24510。游戏更新后模组可能暂时失效，直到模组更新为止。[/*]
+[*]适用于 Survival Log 1.2.24806。游戏更新后模组可能暂时失效，直到模组更新为止。[/*]
 [/list]
 
 在一个窗口里查看家中所有陷阱：每个陷阱里有什么、下次会放什么诱饵、磨损程度，以及可能捕到什么。点游戏家中陷阱列表里的「巡查陷阱」，就会先拾取所有猎物，再为所有空陷阱布饵。
@@ -59,6 +60,7 @@ For bugs, send BepInEx\LogOutput.log and, if you turned on LogToFile, BepInEx\tr
 [*][b]诱饵来源：[/b]只从背包取，或先背包再家中储物。背包里锁定的诱饵不会被使用。[/*]
 [*][b]自动布饵：[/b]预设可以自动为空陷阱布饵，不用你走过去。[/*]
 [*][b]捕获概率：[/b]按游戏的捕获率和加成，显示每个陷阱可能捕到的猎物。[/*]
+[*][b]六种语言：[/b]英文、中文、韩文、日文、俄文和法文。韩文、日文、俄文和法文是机器翻译，需要 Exiled's Toolkit 0.47.0 或更高版本。游戏没有法语翻译包，想用法语请在 Exiled's Toolkit 的「Language」设置中选择。[/*]
 [/list]
 
 [h2]会用到什么[/h2]

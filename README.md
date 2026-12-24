@@ -25,7 +25,7 @@ Trap Hub does everything Trapline does, so install only one of them.
 
 ## Requirements
 
-- Survival Log 1.2.24510. The mod is built for this version, and a game update can break it until the mod is updated.
+- Survival Log 1.2.24806. The mod is built for this version, and a game update can break it until the mod is updated.
 - The [BepInEx Pack for Survival Log](https://www.nexusmods.com/survivallog/mods/12), the BepInEx 6 (IL2CPP) build for the game.
 - [Exiled's Toolkit](https://github.com/AnExiledDev/SurvivalLog-ExiledToolkit) 0.38.0 or newer. Trap Hub does not load without it. The Toolkit does several things for Trap Hub:
   - It turns off Trap Hub's keys while you type.
@@ -57,6 +57,8 @@ Settings live in `BepInEx\config\com.dev.survivallog.traphub.cfg`, created the f
 Built against BepInEx `6.0.0-be.788`.
 
 Check `BepInEx\LogOutput.log` for `===== Trap Hub 0.6.12 started`, followed by lines starting with `hooked`. A line starting with `could not hook` means part of the mod does not work on this game version.
+
+The mod's text follows the game's language: English, Chinese, Korean, Japanese, Russian or French. Korean, Japanese, Russian and French are machine translations and need Exiled's Toolkit 0.47.0 or later. The game has no French pack, so to get French, pick it in the Toolkit's `Language` setting.
 
 ## Known issues
 

@@ -78,7 +78,7 @@
     notInPresets: 'Not in any preset.', drawsIn: 'Attracts', takenByHead: 'Traps that take it', sounds: 'Catch sounds',
     soundsNote: 'The sound a trap plays while it holds a catch. Chime once plays it for 3 seconds, then stops.', sCage: 'Live Capture Cage',
     sNet: 'Simple Bird Net', sOther: 'Mousetrap, Iron Animal Trap, Auto Trap Cage', mNormal: 'Normal', mOnce: 'Chime once', mMuted: 'Muted',
-    quietTraps: 'Quiet Traps is installed, so it handles catch sounds.', keys: 'Keys', keyCheck: 'Check traps',
+    quietTraps: 'Quiet Traps is installed, so it handles catch sounds.', keys: 'Hotkeys', keyCheck: 'Check traps',
     keyCheckNote: 'Collects every catch, then baits every empty trap from its bait preset.', keyWindow: 'Open Trap Hub',
     keyWindowNote: 'Change the keys in the mod config: PanelKey, PanelKeyShift and CheckKey.', keyOff: 'Not set', footWindow: 'this window',
     keyNone: 'No key is set. Use the trap button on the left of the screen.',

@@ -1,0 +1,1174 @@
+{
+  "format": 1,
+  "language": "ja-JP",
+  "name": "日本語",
+  "author": "Exiled",
+  "machine": true,
+  "entries": {
+    "TrapHub.Texts.FirstPresetName": {
+      "en": "Any universal bait",
+      "zh": "任意广谱诱饵",
+      "text": "汎用エサならどれでも"
+    },
+    "TrapHub.Texts.NewPresetName": {
+      "en": "New preset",
+      "zh": "新建预设",
+      "text": "新しいプリセット"
+    },
+    "TrapHub.Texts.NoGame": {
+      "en": "Load a game first.",
+      "zh": "请先载入游戏。",
+      "text": "先にゲームを読み込んでください。"
+    },
+    "TrapHub.Texts.NotReady": {
+      "en": "Can't manage traps right now: {0}.",
+      "zh": "现在无法管理陷阱：{0}。",
+      "text": "今は罠を管理できません：{0}。"
+    },
+    "TrapHub.Texts.NoWorld": {
+      "en": "the game world is not loaded",
+      "zh": "游戏世界尚未载入",
+      "text": "ゲームの世界が読み込まれていません"
+    },
+    "TrapHub.Texts.Away": {
+      "en": "you are away from home",
+      "zh": "你不在家中",
+      "text": "家にいません"
+    },
+    "TrapHub.Texts.Loading": {
+      "en": "the trap list is still loading",
+      "zh": "陷阱列表仍在载入",
+      "text": "罠のリストをまだ読み込んでいます"
+    },
+    "TrapHub.Texts.ReadFailed": {
+      "en": "the traps could not be read, see BepInEx/LogOutput.log",
+      "zh": "无法读取陷阱，详见 BepInEx/LogOutput.log",
+      "text": "罠を読み取れませんでした。BepInEx/LogOutput.logを確認してください"
+    },
+    "TrapHub.Texts.PresetsNotRead": {
+      "en": "your presets in trap-hub.json could not be read. Close any program that has it open, and Trap Hub will try again within 10 seconds. See BepInEx/LogOutput.log",
+      "zh": "无法读取 trap-hub.json 中的预设。请关闭打开它的程序，Trap Hub 会在 10 秒内重试。详见 BepInEx/LogOutput.log",
+      "text": "trap-hub.jsonのプリセットを読み取れませんでした。このファイルを開いているプログラムを閉じると、Trap Hubが10秒以内に再試行します。BepInEx/LogOutput.logを確認してください"
+    },
+    "TrapHub.Texts.Gone": {
+      "en": "That trap is gone.",
+      "zh": "这个陷阱已经不在了。",
+      "text": "その罠はもうありません。"
+    },
+    "TrapHub.Texts.BaitedCount.One": {
+      "en": "Baited {0} trap.",
+      "zh": "已为 {0} 个陷阱布饵。",
+      "text": "{0}個の罠にエサを置きました。"
+    },
+    "TrapHub.Texts.BaitedCount.Many": {
+      "en": "Baited {0} traps.",
+      "zh": "已为 {0} 个陷阱布饵。",
+      "text": "{0}個の罠にエサを置きました。",
+      "counts": {
+        "other": "{0}個の罠にエサを置きました。"
+      }
+    },
+    "TrapHub.Texts.AutoBaited.One": {
+      "en": "Auto re-bait: baited {0} trap.",
+      "zh": "自动布饵：已为 {0} 个陷阱布饵。",
+      "text": "自動エサ補充：{0}個の罠にエサを置きました。"
+    },
+    "TrapHub.Texts.AutoBaited.Many": {
+      "en": "Auto re-bait: baited {0} traps.",
+      "zh": "自动布饵：已为 {0} 个陷阱布饵。",
+      "text": "自動エサ補充：{0}個の罠にエサを置きました。",
+      "counts": {
+        "other": "自動エサ補充：{0}個の罠にエサを置きました。"
+      }
+    },
+    "TrapHub.Texts.HadNoBait.One": {
+      "en": "{0} trap had no allowed bait left.",
+      "zh": "{0} 个陷阱没有可用的允许诱饵。",
+      "text": "{0}個の罠は、許可したエサが残っていませんでした。"
+    },
+    "TrapHub.Texts.HadNoBait.Many": {
+      "en": "{0} traps had no allowed bait left.",
+      "zh": "{0} 个陷阱没有可用的允许诱饵。",
+      "text": "{0}個の罠は、許可したエサが残っていませんでした。",
+      "counts": {
+        "other": "{0}個の罠は、許可したエサが残っていませんでした。"
+      }
+    },
+    "TrapHub.Texts.GameRefused.One": {
+      "en": "The game would not let Trap Hub handle {0} trap.",
+      "zh": "游戏不允许 Trap Hub 处理 {0} 个陷阱。",
+      "text": "ゲーム側の制限で、Trap Hubは{0}個の罠を操作できませんでした。"
+    },
+    "TrapHub.Texts.GameRefused.Many": {
+      "en": "The game would not let Trap Hub handle {0} traps.",
+      "zh": "游戏不允许 Trap Hub 处理 {0} 个陷阱。",
+      "text": "ゲーム側の制限で、Trap Hubは{0}個の罠を操作できませんでした。",
+      "counts": {
+        "other": "ゲーム側の制限で、Trap Hubは{0}個の罠を操作できませんでした。"
+      }
+    },
+    "TrapHub.Texts.BaitedOne": {
+      "en": "{0} baited with {1}.",
+      "zh": "{0}已放置{1}作诱饵。",
+      "text": "{0}にエサとして{1}を置きました。"
+    },
+    "TrapHub.Texts.NothingToBait": {
+      "en": "Every trap that can take bait has some.",
+      "zh": "所有可布饵的陷阱都已有诱饵。",
+      "text": "エサを置ける罠には、すべてエサが入っています。"
+    },
+    "TrapHub.Texts.AlreadyBaited": {
+      "en": "{0} already has bait.",
+      "zh": "{0}已有诱饵。",
+      "text": "{0}にはもうエサが入っています。"
+    },
+    "TrapHub.Texts.CantBait": {
+      "en": "{0} can't take bait now.",
+      "zh": "{0}现在无法放置诱饵。",
+      "text": "今は{0}にエサを置けません。"
+    },
+    "TrapHub.Texts.NoPreset": {
+      "en": "{0} has no bait preset. Pick one in the Traps tab.",
+      "zh": "{0}没有诱饵预设。请在「陷阱」页选择一个。",
+      "text": "{0}にはエサのプリセットがありません。「罠」タブで選んでください。"
+    },
+    "TrapHub.Texts.NoBaitLeft": {
+      "en": "No allowed bait left for {0} (preset {1}).",
+      "zh": "{0}没有可用的允许诱饵（预设「{1}」）。",
+      "text": "{0}に使える許可済みのエサが残っていません（プリセット「{1}」）。"
+    },
+    "TrapHub.Texts.TakingOneFloor.One": {
+      "en": "Collecting from {0} trap.",
+      "zh": "正在从 {0} 个陷阱拾取猎物。",
+      "text": "{0}個の罠から獲物を回収します。"
+    },
+    "TrapHub.Texts.TakingOneFloor.Many": {
+      "en": "Collecting from {0} traps on 1 floor.",
+      "zh": "正在从 {0} 个陷阱拾取猎物（1 个楼层）。",
+      "text": "1つの階にある{0}個の罠から獲物を回収します。",
+      "counts": {
+        "other": "1つの階にある{0}個の罠から獲物を回収します。"
+      }
+    },
+    "TrapHub.Texts.Taking.One": {
+      "en": "Collecting from {0} trap on {1} floors.",
+      "zh": "正在从 {0} 个陷阱拾取猎物（{1} 个楼层）。",
+      "text": "{1}つの階にある{0}個の罠から獲物を回収します。"
+    },
+    "TrapHub.Texts.Taking.Many": {
+      "en": "Collecting from {0} traps on {1} floors.",
+      "zh": "正在从 {0} 个陷阱拾取猎物（{1} 个楼层）。",
+      "text": "{1}つの階にある{0}個の罠から獲物を回収します。",
+      "counts": {
+        "other": "{1}つの階にある{0}個の罠から獲物を回収します。"
+      }
+    },
+    "TrapHub.Texts.NothingToTake": {
+      "en": "No catches to collect.",
+      "zh": "没有可拾取的猎物。",
+      "text": "回収する獲物はありません。"
+    },
+    "TrapHub.Texts.AlreadyTaking": {
+      "en": "No new catches to collect. Already queued: {0}.",
+      "zh": "没有新的猎物可拾取。已在队列中：{0} 个。",
+      "text": "新しく回収する獲物はありません。キューに入っている数：{0}。"
+    },
+    "TrapHub.Texts.NothingToCheck": {
+      "en": "Nothing to check: no catches waiting and every trap that can take bait has some.",
+      "zh": "无需巡查：没有待拾取的猎物，所有可布饵的陷阱都已有诱饵。",
+      "text": "見回りの必要はありません。回収待ちの獲物はなく、エサを置ける罠にはすべてエサが入っています。"
+    },
+    "TrapHub.Texts.CheckPop": {
+      "en": "Check x{0}",
+      "zh": "巡查 ×{0}",
+      "text": "見回り x{0}"
+    },
+    "TrapHub.Texts.Dismantling": {
+      "en": "Dismantling {0}.",
+      "zh": "正在拆除{0}。",
+      "text": "{0}を解体します。"
+    },
+    "TrapHub.Texts.Refused": {
+      "en": "The game would not do that for {0}.",
+      "zh": "游戏拒绝了对{0}的操作。",
+      "text": "ゲーム側の制限で、{0}にはその操作ができませんでした。"
+    },
+    "TrapHub.Texts.Source": {
+      "en": "Trap Hub",
+      "zh": "陷阱中心",
+      "text": "Trap Hub"
+    },
+    "TrapHub.Texts.Failed": {
+      "en": "Trap Hub failed, see BepInEx/LogOutput.log.",
+      "zh": "Trap Hub 出错，详见 BepInEx/LogOutput.log。",
+      "text": "Trap Hubでエラーが起きました。BepInEx/LogOutput.logを確認してください。"
+    },
+    "TrapHub.Texts.PresetSaved": {
+      "en": "Preset {0} saved.",
+      "zh": "预设「{0}」已保存。",
+      "text": "プリセット「{0}」を保存しました。"
+    },
+    "TrapHub.Texts.PresetDeleted": {
+      "en": "Preset {0} deleted.",
+      "zh": "预设「{0}」已删除。",
+      "text": "プリセット「{0}」を削除しました。"
+    },
+    "TrapHub.Texts.PresetBad": {
+      "en": "That preset could not be read.",
+      "zh": "无法读取该预设。",
+      "text": "そのプリセットを読み込めませんでした。"
+    },
+    "TrapHub.Texts.AssignedOwn.One": {
+      "en": "{0} trap now uses {1}.",
+      "zh": "{0} 个陷阱现在使用「{1}」。",
+      "text": "{0}個の罠が「{1}」を使うようになりました。"
+    },
+    "TrapHub.Texts.AssignedOwn.Many": {
+      "en": "{0} traps now use {1}.",
+      "zh": "{0} 个陷阱现在使用「{1}」。",
+      "text": "{0}個の罠が「{1}」を使うようになりました。",
+      "counts": {
+        "other": "{0}個の罠が「{1}」を使うようになりました。"
+      }
+    },
+    "TrapHub.Texts.AssignedDefault.One": {
+      "en": "{0} trap now uses its type's default.",
+      "zh": "{0} 个陷阱现在使用类型默认预设。",
+      "text": "{0}個の罠が種類ごとのデフォルトを使うようになりました。"
+    },
+    "TrapHub.Texts.AssignedDefault.Many": {
+      "en": "{0} traps now use their type's default.",
+      "zh": "{0} 个陷阱现在使用类型默认预设。",
+      "text": "{0}個の罠が種類ごとのデフォルトを使うようになりました。",
+      "counts": {
+        "other": "{0}個の罠が種類ごとのデフォルトを使うようになりました。"
+      }
+    },
+    "TrapHub.Texts.NoSave": {
+      "en": "Trap choices are kept per save, and this game has no save yet. Save the game first.",
+      "zh": "陷阱的预设选择按存档保存，而这局游戏还没有存档。请先保存游戏。",
+      "text": "罠ごとの選択はセーブデータ別に保存されますが、このゲームにはまだセーブデータがありません。先にゲームをセーブしてください。"
+    },
+    "TrapHub.Texts.NotRead": {
+      "en": "trap-hub.json could not be read, so nothing was changed. Close any program that has it open and try again. See BepInEx/LogOutput.log.",
+      "zh": "无法读取 trap-hub.json，所以没有做任何更改。请关闭打开它的程序后重试。详见 BepInEx/LogOutput.log。",
+      "text": "trap-hub.jsonを読み取れなかったため、何も変更していません。このファイルを開いているプログラムを閉じて、もう一度試してください。BepInEx/LogOutput.logを確認してください。"
+    },
+    "TrapHub.Texts.NotSaved": {
+      "en": "trap-hub.json could not be written, so the change lasts until the game is closed. See BepInEx/LogOutput.log.",
+      "zh": "无法写入 trap-hub.json，更改只在关闭游戏前有效。详见 BepInEx/LogOutput.log。",
+      "text": "trap-hub.jsonに書き込めなかったため、変更はゲームを終了するまで有効です。BepInEx/LogOutput.logを確認してください。"
+    },
+    "TrapHub.Texts.AllowedCount.One": {
+      "en": "{0} bait allowed.",
+      "zh": "已允许 {0} 种诱饵。",
+      "text": "{0}種類のエサを許可しました。"
+    },
+    "TrapHub.Texts.AllowedCount.Many": {
+      "en": "{0} baits allowed.",
+      "zh": "已允许 {0} 种诱饵。",
+      "text": "{0}種類のエサを許可しました。",
+      "counts": {
+        "other": "{0}種類のエサを許可しました。"
+      }
+    },
+    "TrapHub.Texts.BlockedCount.One": {
+      "en": "{0} bait blocked.",
+      "zh": "已禁止 {0} 种诱饵。",
+      "text": "{0}種類のエサをブロックしました。"
+    },
+    "TrapHub.Texts.BlockedCount.Many": {
+      "en": "{0} baits blocked.",
+      "zh": "已禁止 {0} 种诱饵。",
+      "text": "{0}種類のエサをブロックしました。",
+      "counts": {
+        "other": "{0}種類のエサをブロックしました。"
+      }
+    },
+    "TrapHub.Texts.SoundSet": {
+      "en": "{0}: {1}.",
+      "zh": "{0}：{1}。",
+      "text": "{0}：{1}。"
+    },
+    "TrapHub.Texts.SoundsElsewhere": {
+      "en": "Quiet Traps is installed, so it handles catch sounds.",
+      "zh": "已安装 Quiet Traps，捕获声音由它处理。",
+      "text": "Quiet Trapsがインストールされているため、捕獲音はそちらで管理されます。"
+    },
+    "TrapHub.Texts.SoundCage": {
+      "en": "Live Capture Cage",
+      "zh": "活捉笼",
+      "text": "生け捕りケージ"
+    },
+    "TrapHub.Texts.SoundNet": {
+      "en": "Simple Bird Net",
+      "zh": "简易捕鸟网",
+      "text": "簡易鳥網"
+    },
+    "TrapHub.Texts.SoundOther": {
+      "en": "Mousetrap, Iron Animal Trap, Auto Trap Cage",
+      "zh": "简易捕鼠夹、铁制捕兽夹、自动诱捕笼",
+      "text": "ネズミ捕り、鉄製の動物罠、自動捕獲ケージ"
+    },
+    "TrapHub.Texts.ModeNormal": {
+      "en": "Normal",
+      "zh": "正常",
+      "text": "通常"
+    },
+    "TrapHub.Texts.ModeOnce": {
+      "en": "Chime once",
+      "zh": "只响一次",
+      "text": "1回だけ鳴らす"
+    },
+    "TrapHub.Texts.ModeMuted": {
+      "en": "Muted",
+      "zh": "静音",
+      "text": "ミュート"
+    },
+    "TrapHub.Texts.Page.tabTraps": {
+      "en": "Traps",
+      "zh": "陷阱",
+      "text": "罠"
+    },
+    "TrapHub.Texts.Page.tabBait": {
+      "en": "Bait",
+      "zh": "诱饵",
+      "text": "エサ"
+    },
+    "TrapHub.Texts.Page.tabSettings": {
+      "en": "Settings",
+      "zh": "设置",
+      "text": "設定"
+    },
+    "TrapHub.Texts.Page.floor": {
+      "en": "Floor {0}",
+      "zh": "{0} 楼",
+      "text": "{0}階"
+    },
+    "TrapHub.Texts.Page.here": {
+      "en": "You are here",
+      "zh": "你在这里",
+      "text": "現在地"
+    },
+    "TrapHub.Texts.Page.stArmed": {
+      "en": "Armed",
+      "zh": "已布置",
+      "text": "作動中"
+    },
+    "TrapHub.Texts.Page.stPrey": {
+      "en": "Prey",
+      "zh": "有猎物",
+      "text": "獲物あり"
+    },
+    "TrapHub.Texts.Page.stNoBait": {
+      "en": "No bait",
+      "zh": "未布饵",
+      "text": "エサなし"
+    },
+    "TrapHub.Texts.Page.stHalted": {
+      "en": "Full",
+      "zh": "已满",
+      "text": "フル"
+    },
+    "TrapHub.Texts.Page.caught": {
+      "en": "Caught: {0}",
+      "zh": "已捕获：{0}",
+      "text": "捕獲：{0}"
+    },
+    "TrapHub.Texts.Page.next": {
+      "en": "Re-bait uses: {0}",
+      "zh": "布饵将使用：{0}",
+      "text": "次に置くエサ：{0}"
+    },
+    "TrapHub.Texts.Page.nextShort": {
+      "en": "Empty, will use {0}",
+      "zh": "空置，将使用{0}",
+      "text": "空、次のエサは{0}"
+    },
+    "TrapHub.Texts.Page.nextNone": {
+      "en": "No allowed bait left for its preset",
+      "zh": "该预设没有可用的允许诱饵",
+      "text": "このプリセットで許可したエサが残っていません"
+    },
+    "TrapHub.Texts.Page.breaks": {
+      "en": "Breaks on its next catch",
+      "zh": "下次捕获后损坏",
+      "text": "次の捕獲で壊れる"
+    },
+    "TrapHub.Texts.Page.store": {
+      "en": "Catches stored: {0}",
+      "zh": "已储存的猎物：{0}",
+      "text": "保管中の獲物：{0}"
+    },
+    "TrapHub.Texts.Page.queued": {
+      "en": "Queued",
+      "zh": "已排队",
+      "text": "キュー"
+    },
+    "TrapHub.Texts.Page.take": {
+      "en": "Take",
+      "zh": "拾取",
+      "text": "取り出す"
+    },
+    "TrapHub.Texts.Page.rebait": {
+      "en": "Re-bait",
+      "zh": "布饵",
+      "text": "エサ補充"
+    },
+    "TrapHub.Texts.Page.dismantle": {
+      "en": "Dismantle",
+      "zh": "拆除",
+      "text": "解体"
+    },
+    "TrapHub.Texts.Page.confirm": {
+      "en": "Sure?",
+      "zh": "确定？",
+      "text": "本当に？"
+    },
+    "TrapHub.Texts.Page.preset": {
+      "en": "Bait preset",
+      "zh": "诱饵预设",
+      "text": "エサのプリセット"
+    },
+    "TrapHub.Texts.Page.typeDefault": {
+      "en": "Default ({0})",
+      "zh": "默认（{0}）",
+      "text": "デフォルト（{0}）"
+    },
+    "TrapHub.Texts.Page.useDefault": {
+      "en": "Default",
+      "zh": "默认",
+      "text": "デフォルト"
+    },
+    "TrapHub.Texts.Page.ownPick": {
+      "en": "Custom",
+      "zh": "自定义",
+      "text": "カスタム"
+    },
+    "TrapHub.Texts.Page.none": {
+      "en": "None",
+      "zh": "无",
+      "text": "なし"
+    },
+    "TrapHub.Texts.Page.empty": {
+      "en": "No traps placed at home yet.",
+      "zh": "家里还没有放置陷阱。",
+      "text": "家にはまだ罠がありません。"
+    },
+    "TrapHub.Texts.Page.noMatch": {
+      "en": "No traps match.",
+      "zh": "没有符合条件的陷阱。",
+      "text": "一致する罠がありません。"
+    },
+    "TrapHub.Texts.Page.keepN": {
+      "en": "keep {0}",
+      "zh": "保留 {0}",
+      "text": "{0}個残す"
+    },
+    "TrapHub.Texts.Page.notTaken": {
+      "en": "This trap can't use this bait",
+      "zh": "此陷阱不能用这种诱饵",
+      "text": "この罠には使えないエサ"
+    },
+    "TrapHub.Texts.Page.oddsNow": {
+      "en": "Catch odds now",
+      "zh": "当前捕获率",
+      "text": "現在の捕獲率"
+    },
+    "TrapHub.Texts.Page.otherPrey": {
+      "en": "Other prey",
+      "zh": "其他猎物",
+      "text": "その他の獲物"
+    },
+    "TrapHub.Texts.Page.nothing": {
+      "en": "Nothing",
+      "zh": "没有收获",
+      "text": "なし"
+    },
+    "TrapHub.Texts.Page.wear": {
+      "en": "Wear",
+      "zh": "耐久",
+      "text": "耐久度"
+    },
+    "TrapHub.Texts.Page.needsYou": {
+      "en": "Needs you",
+      "zh": "需要处理",
+      "text": "要対応"
+    },
+    "TrapHub.Texts.Page.fAll": {
+      "en": "All",
+      "zh": "全部",
+      "text": "すべて"
+    },
+    "TrapHub.Texts.Page.allFine": {
+      "en": "All your traps are armed and baited.",
+      "zh": "所有陷阱都已布置并有诱饵。",
+      "text": "すべての罠が作動中で、エサも入っています。"
+    },
+    "TrapHub.Texts.Page.fBreaks": {
+      "en": "About to break",
+      "zh": "即将损坏",
+      "text": "まもなく壊れる"
+    },
+    "TrapHub.Texts.Page.findTrap": {
+      "en": "Find a trap, room or prey",
+      "zh": "查找陷阱、房间或猎物",
+      "text": "罠、部屋、獲物を検索"
+    },
+    "TrapHub.Texts.Page.checkAll": {
+      "en": "Check all traps ({0})",
+      "zh": "巡查所有陷阱（{0}）",
+      "text": "すべての罠を見回る（{0}）"
+    },
+    "TrapHub.Texts.Page.checkNote": {
+      "en": "Traps to collect from: {0}. Traps to bait: {1}.",
+      "zh": "待拾取的陷阱：{0} 个。待布饵的陷阱：{1} 个。",
+      "text": "回収する罠：{0}個。エサを置く罠：{1}個。"
+    },
+    "TrapHub.Texts.Page.checkFloor": {
+      "en": "This floor only ({0})",
+      "zh": "仅本层（{0}）",
+      "text": "この階だけ（{0}）"
+    },
+    "TrapHub.Texts.Page.takeOnly": {
+      "en": "Collect only ({0})",
+      "zh": "只拾取（{0}）",
+      "text": "回収だけ（{0}）"
+    },
+    "TrapHub.Texts.Page.baitOnly": {
+      "en": "Bait only ({0})",
+      "zh": "只布饵（{0}）",
+      "text": "エサだけ（{0}）"
+    },
+    "TrapHub.Texts.Page.tCollect": {
+      "en": "Collect",
+      "zh": "拾取",
+      "text": "回収"
+    },
+    "TrapHub.Texts.Page.tBait": {
+      "en": "Set bait",
+      "zh": "布饵",
+      "text": "エサを置く"
+    },
+    "TrapHub.Texts.Page.tNoBaitLeft": {
+      "en": "No bait left",
+      "zh": "没有可用诱饵",
+      "text": "エサ切れ"
+    },
+    "TrapHub.Texts.Page.tNoBaitLeftSub": {
+      "en": "Allow more bait, or add some to its preset",
+      "zh": "允许更多诱饵，或在预设中添加诱饵",
+      "text": "許可するエサを増やすか、プリセットに追加してください"
+    },
+    "TrapHub.Texts.Page.tBreaks": {
+      "en": "Breaks soon",
+      "zh": "即将损坏",
+      "text": "まもなく壊れる"
+    },
+    "TrapHub.Texts.Page.back": {
+      "en": "Back",
+      "zh": "返回",
+      "text": "戻る"
+    },
+    "TrapHub.Texts.Page.thisTrap": {
+      "en": "This trap",
+      "zh": "此陷阱",
+      "text": "この罠"
+    },
+    "TrapHub.Texts.Page.nextBait": {
+      "en": "Next bait",
+      "zh": "下一个诱饵",
+      "text": "次のエサ"
+    },
+    "TrapHub.Texts.Page.inTrap": {
+      "en": "In the trap",
+      "zh": "陷阱内",
+      "text": "罠の中"
+    },
+    "TrapHub.Texts.Page.noSaveYet": {
+      "en": "Save the game once to pick presets per trap.",
+      "zh": "保存一次游戏后即可为每个陷阱选择预设。",
+      "text": "罠ごとにプリセットを選ぶには、一度ゲームをセーブしてください。"
+    },
+    "TrapHub.Texts.Page.tabPresets": {
+      "en": "Bait presets",
+      "zh": "诱饵预设",
+      "text": "エサのプリセット"
+    },
+    "TrapHub.Texts.Page.typeUses": {
+      "en": "Each trap type uses",
+      "zh": "各类陷阱默认使用",
+      "text": "罠の種類ごとの設定"
+    },
+    "TrapHub.Texts.Page.name": {
+      "en": "Name",
+      "zh": "名称",
+      "text": "名前"
+    },
+    "TrapHub.Texts.Page.steps": {
+      "en": "Bait order",
+      "zh": "诱饵顺序",
+      "text": "エサの順番"
+    },
+    "TrapHub.Texts.Page.stepsNote": {
+      "en": "Trap Hub uses the first bait in this list that you have more of than its Keep number.",
+      "zh": "Trap Hub 会使用列表中第一个数量多于「保留」数的诱饵。",
+      "text": "Trap Hubは、このリストの上から順に見て、残す数より多く持っている最初のエサを使います。"
+    },
+    "TrapHub.Texts.Page.noSteps": {
+      "en": "No baits yet. Add some below.",
+      "zh": "还没有诱饵，请在下方添加。",
+      "text": "エサがまだありません。下から追加してください。"
+    },
+    "TrapHub.Texts.Page.keep": {
+      "en": "Keep",
+      "zh": "保留",
+      "text": "残す"
+    },
+    "TrapHub.Texts.Page.own": {
+      "en": "You have {0}",
+      "zh": "你有 {0} 个",
+      "text": "所持数：{0}"
+    },
+    "TrapHub.Texts.Page.notAllowed": {
+      "en": "Not allowed, skipped",
+      "zh": "未允许，跳过",
+      "text": "未許可のためスキップ"
+    },
+    "TrapHub.Texts.Page.lastResort": {
+      "en": "Then any allowed universal bait",
+      "zh": "最后使用任意允许的广谱诱饵",
+      "text": "最後は許可済みの汎用エサならどれでも"
+    },
+    "TrapHub.Texts.Page.rules": {
+      "en": "Rules",
+      "zh": "规则",
+      "text": "ルール"
+    },
+    "TrapHub.Texts.Page.source": {
+      "en": "Take bait from",
+      "zh": "诱饵来源",
+      "text": "エサの取り出し元"
+    },
+    "TrapHub.Texts.Page.srcBag": {
+      "en": "Bag only",
+      "zh": "仅背包",
+      "text": "バッグのみ"
+    },
+    "TrapHub.Texts.Page.srcHome": {
+      "en": "Bag, then home storage",
+      "zh": "先背包，再家中储物",
+      "text": "バッグ、次に家の収納"
+    },
+    "TrapHub.Texts.Page.spoilFirst": {
+      "en": "Use the food closest to spoiling first",
+      "zh": "优先使用快过期的食物",
+      "text": "傷みそうな食べ物から使う"
+    },
+    "TrapHub.Texts.Page.auto": {
+      "en": "Auto re-bait",
+      "zh": "自动布饵",
+      "text": "自動エサ補充"
+    },
+    "TrapHub.Texts.Page.autoOff": {
+      "en": "Off",
+      "zh": "关闭",
+      "text": "オフ"
+    },
+    "TrapHub.Texts.Page.autoNearby": {
+      "en": "On my floor",
+      "zh": "在我所在楼层",
+      "text": "自分がいる階"
+    },
+    "TrapHub.Texts.Page.autoAlways": {
+      "en": "Always",
+      "zh": "始终",
+      "text": "常に"
+    },
+    "TrapHub.Texts.Page.autoNote": {
+      "en": "Baits empty traps from this preset without you walking over to them.",
+      "zh": "自动用此预设为空陷阱布饵，不用走过去。",
+      "text": "歩いて行かなくても、空の罠にこのプリセットのエサを置きます。"
+    },
+    "TrapHub.Texts.Page.defaultFor": {
+      "en": "Default for",
+      "zh": "默认用于",
+      "text": "デフォルトにする罠"
+    },
+    "TrapHub.Texts.Page.defaultForList": {
+      "en": "Default for {0}",
+      "zh": "默认用于{0}",
+      "text": "デフォルトの対象：{0}"
+    },
+    "TrapHub.Texts.Page.listComma": {
+      "en": ", ",
+      "zh": "、",
+      "text": "、"
+    },
+    "TrapHub.Texts.Page.clause": {
+      "en": "{0}, {1}",
+      "zh": "{0}，{1}",
+      "text": "{0}、{1}"
+    },
+    "TrapHub.Texts.Page.save": {
+      "en": "Save",
+      "zh": "保存",
+      "text": "保存"
+    },
+    "TrapHub.Texts.Page.delete": {
+      "en": "Delete",
+      "zh": "删除",
+      "text": "削除"
+    },
+    "TrapHub.Texts.Page.addBait": {
+      "en": "Add a bait",
+      "zh": "添加诱饵",
+      "text": "エサを追加"
+    },
+    "TrapHub.Texts.Page.search": {
+      "en": "Search",
+      "zh": "搜索",
+      "text": "検索"
+    },
+    "TrapHub.Texts.Page.usedBy": {
+      "en": "Traps using it",
+      "zh": "使用此预设的陷阱",
+      "text": "使用中の罠"
+    },
+    "TrapHub.Texts.Page.usedNone": {
+      "en": "No trap uses this preset yet.",
+      "zh": "还没有陷阱使用此预设。",
+      "text": "このプリセットを使う罠はまだありません。"
+    },
+    "TrapHub.Texts.Page.more": {
+      "en": "{0} more. Search to narrow the list.",
+      "zh": "还有 {0} 个，请搜索以缩小范围。",
+      "text": "ほかに{0}件あります。検索して絞り込んでください。"
+    },
+    "TrapHub.Texts.Page.unsaved": {
+      "en": "Unsaved changes",
+      "zh": "有未保存的更改",
+      "text": "未保存の変更"
+    },
+    "TrapHub.Texts.Page.tabAllowed": {
+      "en": "Allowed bait",
+      "zh": "允许的诱饵",
+      "text": "許可するエサ"
+    },
+    "TrapHub.Texts.Page.allowedNote": {
+      "en": "Trap Hub only puts bait you allow here in your traps. Everything starts blocked.",
+      "zh": "Trap Hub 只会把你在这里允许的诱饵放进陷阱。所有物品默认禁止。",
+      "text": "Trap Hubは、ここで許可したエサだけを罠に置きます。最初はすべてブロックされています。"
+    },
+    "TrapHub.Texts.Page.fOwned": {
+      "en": "I own",
+      "zh": "我拥有的",
+      "text": "所持中"
+    },
+    "TrapHub.Texts.Page.fAllowed": {
+      "en": "Allowed",
+      "zh": "已允许",
+      "text": "許可"
+    },
+    "TrapHub.Texts.Page.fBlocked": {
+      "en": "Blocked",
+      "zh": "已禁止",
+      "text": "ブロック"
+    },
+    "TrapHub.Texts.Page.fInPreset": {
+      "en": "In a preset",
+      "zh": "在预设中",
+      "text": "プリセット内"
+    },
+    "TrapHub.Texts.Page.kUniversal": {
+      "en": "Universal",
+      "zh": "广谱诱饵",
+      "text": "汎用"
+    },
+    "TrapHub.Texts.Page.kPreference": {
+      "en": "Preference",
+      "zh": "偏好诱饵",
+      "text": "好物"
+    },
+    "TrapHub.Texts.Page.kSpecialized": {
+      "en": "Specialized",
+      "zh": "专精诱饵",
+      "text": "特化"
+    },
+    "TrapHub.Texts.Page.kBalanced": {
+      "en": "Balanced",
+      "zh": "均衡诱饵",
+      "text": "バランス"
+    },
+    "TrapHub.Texts.Page.kOther": {
+      "en": "Other",
+      "zh": "其他",
+      "text": "その他"
+    },
+    "TrapHub.Texts.Page.allowPresets": {
+      "en": "Allow everything in my presets",
+      "zh": "允许预设中的全部诱饵",
+      "text": "プリセット内のエサをすべて許可"
+    },
+    "TrapHub.Texts.Page.allowUniversal": {
+      "en": "Allow universal bait I own",
+      "zh": "允许我拥有的广谱诱饵",
+      "text": "所持中の汎用エサを許可"
+    },
+    "TrapHub.Texts.Page.allowShown": {
+      "en": "Allow all shown",
+      "zh": "允许全部显示的",
+      "text": "表示中をすべて許可"
+    },
+    "TrapHub.Texts.Page.blockShown": {
+      "en": "Block all shown",
+      "zh": "禁止全部显示的",
+      "text": "表示中をすべてブロック"
+    },
+    "TrapHub.Texts.Page.allow": {
+      "en": "Allow",
+      "zh": "允许",
+      "text": "許可する"
+    },
+    "TrapHub.Texts.Page.block": {
+      "en": "Block",
+      "zh": "禁止",
+      "text": "ブロックする"
+    },
+    "TrapHub.Texts.Page.noBaitMatch": {
+      "en": "No bait matches these filters.",
+      "zh": "没有符合筛选条件的诱饵。",
+      "text": "条件に合うエサがありません。"
+    },
+    "TrapHub.Texts.Page.inPresets": {
+      "en": "In your presets",
+      "zh": "在你的预设中",
+      "text": "プリセットでの使用"
+    },
+    "TrapHub.Texts.Page.presetStep": {
+      "en": "{0}, step {1}",
+      "zh": "{0}，第 {1} 步",
+      "text": "{0}、{1}番目"
+    },
+    "TrapHub.Texts.Page.skipped": {
+      "en": "Skipped while blocked",
+      "zh": "禁止期间会被跳过",
+      "text": "ブロック中はスキップ"
+    },
+    "TrapHub.Texts.Page.notInPresets": {
+      "en": "Not in any preset.",
+      "zh": "不在任何预设中。",
+      "text": "どのプリセットにも入っていません。"
+    },
+    "TrapHub.Texts.Page.drawsIn": {
+      "en": "Attracts",
+      "zh": "吸引的猎物",
+      "text": "引き寄せる獲物"
+    },
+    "TrapHub.Texts.Page.takenByHead": {
+      "en": "Traps that take it",
+      "zh": "适用陷阱",
+      "text": "使える罠"
+    },
+    "TrapHub.Texts.Page.sounds": {
+      "en": "Catch sounds",
+      "zh": "捕获声音",
+      "text": "捕獲音"
+    },
+    "TrapHub.Texts.Page.soundsNote": {
+      "en": "The sound a trap plays while it holds a catch. Chime once plays it for 3 seconds, then stops.",
+      "zh": "陷阱捕获猎物后发出的声音。「只响一次」会播放 3 秒后停止。",
+      "text": "獲物がかかっている間に罠が出す音です。「1回だけ鳴らす」にすると、3秒間鳴って止まります。"
+    },
+    "TrapHub.Texts.Page.keys": {
+      "en": "Hotkeys",
+      "zh": "按键",
+      "text": "ホットキー"
+    },
+    "TrapHub.Texts.Page.keyCheck": {
+      "en": "Check traps",
+      "zh": "巡查陷阱",
+      "text": "罠を見回る"
+    },
+    "TrapHub.Texts.Page.keyCheckNote": {
+      "en": "Collects every catch, then baits every empty trap from its bait preset.",
+      "zh": "拾取所有猎物，再按诱饵预设为空陷阱布饵。",
+      "text": "獲物をすべて回収してから、空の罠すべてにエサのプリセットに沿ってエサを置きます。"
+    },
+    "TrapHub.Texts.Page.keyWindow": {
+      "en": "Open Trap Hub",
+      "zh": "打开 Trap Hub",
+      "text": "Trap Hubを開く"
+    },
+    "TrapHub.Texts.Page.keyWindowNote": {
+      "en": "Change the keys in the mod config: PanelKey, PanelKeyShift and CheckKey.",
+      "zh": "在模组配置中修改按键：PanelKey、PanelKeyShift 和 CheckKey。",
+      "text": "キーはMODの設定で変更できます：PanelKey、PanelKeyShift、CheckKey。"
+    },
+    "TrapHub.Texts.Page.keyOff": {
+      "en": "Not set",
+      "zh": "未设置",
+      "text": "未設定"
+    },
+    "TrapHub.Texts.Page.footWindow": {
+      "en": "this window",
+      "zh": "此窗口",
+      "text": "このウィンドウ"
+    },
+    "TrapHub.Texts.Page.keyNone": {
+      "en": "No key is set. Use the trap button on the left of the screen.",
+      "zh": "未设置按键。请使用屏幕左侧的陷阱按钮。",
+      "text": "キーが設定されていません。画面左の罠ボタンを使ってください。"
+    },
+    "TrapHub.Texts.Page.presetFile": {
+      "en": "Presets and allowed bait are kept in BepInEx/config/trap-hub.json, shared by every save.",
+      "zh": "预设和允许的诱饵保存在 BepInEx/config/trap-hub.json，所有存档共用。",
+      "text": "プリセットと許可したエサはBepInEx/config/trap-hub.jsonに保存され、すべてのセーブデータで共有されます。"
+    },
+    "TrapHub.Texts.Page.escClose": {
+      "en": "Esc to close",
+      "zh": "Esc 关闭",
+      "text": "Escで閉じる"
+    },
+    "TrapHub.Texts.Page.tip": {
+      "en": "Your traps: catches, bait and wear",
+      "zh": "你的陷阱：猎物、诱饵和耐久",
+      "text": "罠の状況：獲物、エサ、耐久度"
+    },
+    "TrapHub.Texts.Page.hEmpty": {
+      "en": "empty, will use",
+      "zh": "空，将使用",
+      "text": "空、次のエサ："
+    },
+    "TrapHub.Texts.Page.hNoBait": {
+      "en": "empty, no bait left",
+      "zh": "空，没有可用诱饵",
+      "text": "空、エサ切れ"
+    },
+    "TrapHub.Texts.Page.hWornOut": {
+      "en": "worn out, repair or replace",
+      "zh": "已损坏，请修理或更换",
+      "text": "壊れています。修理か交換が必要です"
+    },
+    "TrapHub.Texts.Page.hFull": {
+      "en": "full, collect to restart",
+      "zh": "已满，拾取后继续",
+      "text": "満杯、回収すると再開"
+    },
+    "TrapHub.Texts.Page.hLeft": {
+      "en": "{0} left",
+      "zh": "剩 {0} 次",
+      "text": "残り{0}"
+    },
+    "TrapHub.Texts.Page.hStored": {
+      "en": "Stored catch",
+      "zh": "已储存的猎物",
+      "text": "保管中の獲物"
+    },
+    "TrapHub.Texts.Page.hNextCheck": {
+      "en": "Next check:",
+      "zh": "下次巡查：",
+      "text": "次の見回り："
+    },
+    "TrapHub.Texts.Page.hPrey": {
+      "en": "{0} prey",
+      "zh": "{0} 个猎物",
+      "text": "獲物{0}"
+    },
+    "TrapHub.Texts.Page.hToBait": {
+      "en": "{0} to bait",
+      "zh": "{0} 个待布饵",
+      "text": "エサ待ち{0}"
+    },
+    "TrapHub.Texts.Page.hWorn": {
+      "en": "{0} about to break",
+      "zh": "{0} 个即将损坏",
+      "text": "破損間近{0}"
+    },
+    "TrapHub.Texts.Page.hCollect": {
+      "en": "Collect {0}",
+      "zh": "拾取{0}",
+      "text": "{0}を回収"
+    },
+    "TrapHub.Texts.Page.hBaitWith": {
+      "en": "Bait with {0}",
+      "zh": "用{0}布饵",
+      "text": "エサに{0}を置く"
+    },
+    "TrapHub.Texts.Page.hRebaitOn": {
+      "en": "RE-BAIT IS ON",
+      "zh": "布饵已开启",
+      "text": "エサ補充オン"
+    },
+    "TrapHub.Texts.Page.hRefill": {
+      "en": "Refill traps you empty",
+      "zh": "为拾取后的陷阱补饵",
+      "text": "回収した罠にエサを補充"
+    },
+    "TrapHub.Texts.Page.hRefillWith": {
+      "en": "refill with",
+      "zh": "补饵：",
+      "text": "次のエサ："
+    },
+    "TrapHub.Texts.Page.hIdle": {
+      "en": "Nothing to check: every trap is armed and baited.",
+      "zh": "无需巡查：所有陷阱都已布置并有诱饵。",
+      "text": "見回りの必要はありません。すべての罠が作動中で、エサも入っています。"
+    },
+    "TrapHub.Texts.Page.hSkipBreaks": {
+      "en": "{0} in {1} breaks on its next catch, so it is emptied but not re-baited.",
+      "zh": "{1}的{0}下次捕获就会损坏，只拾取不补饵。",
+      "text": "{1}の{0}は次の捕獲で壊れるため、回収だけしてエサは補充しません。"
+    },
+    "TrapHub.Texts.Page.hSkipNoBait": {
+      "en": "{0} in {1} has no bait left, so it is skipped.",
+      "zh": "{1}的{0}没有可用诱饵，将被跳过。",
+      "text": "{1}の{0}はエサが残っていないため、スキップします。"
+    },
+    "TrapHub.Texts.Page.hSkipMore": {
+      "en": "{0} more skipped.",
+      "zh": "另有 {0} 个被跳过。",
+      "text": "ほかに{0}個をスキップします。"
+    },
+    "TrapHub.Texts.Page.hRebaitAll": {
+      "en": "Re-bait traps",
+      "zh": "陷阱补饵",
+      "text": "罠にエサを補充"
+    },
+    "TrapHub.Texts.Page.hFillFoot": {
+      "en": "Traps getting bait now: {0}. Catches stay in the traps.",
+      "zh": "现在布饵的陷阱：{0} 个。猎物留在陷阱里。",
+      "text": "今エサを置く罠：{0}個。獲物は罠に残します。"
+    },
+    "TrapHub.Texts.Page.hFillIdle": {
+      "en": "Nothing to re-bait: every trap that takes bait has some.",
+      "zh": "无需补饵：所有能放诱饵的陷阱都已有诱饵。",
+      "text": "補充の必要はありません。エサを使う罠にはすべてエサが入っています。"
+    },
+    "TrapHub.Texts.Page.hFillNone": {
+      "en": "Traps with no bait left to use: {0}.",
+      "zh": "没有可用诱饵的陷阱：{0} 个。",
+      "text": "使えるエサが残っていない罠：{0}個。"
+    },
+    "TrapHub.Texts.PageCounts.nTraps.One": {
+      "en": "{0} trap",
+      "zh": "{0} 个陷阱",
+      "text": "罠{0}個"
+    },
+    "TrapHub.Texts.PageCounts.nTraps.Many": {
+      "en": "{0} traps",
+      "zh": "{0} 个陷阱",
+      "text": "罠{0}個",
+      "counts": {
+        "other": "罠{0}個"
+      }
+    },
+    "TrapHub.Texts.PageCounts.sumNeed.One": {
+      "en": "{0} needs you",
+      "zh": "{0} 个需要处理",
+      "text": "要対応{0}件"
+    },
+    "TrapHub.Texts.PageCounts.sumNeed.Many": {
+      "en": "{0} need you",
+      "zh": "{0} 个需要处理",
+      "text": "要対応{0}件",
+      "counts": {
+        "other": "要対応{0}件"
+      }
+    },
+    "TrapHub.Texts.PageCounts.catches.One": {
+      "en": "{0} catch left",
+      "zh": "还能捕获 {0} 次",
+      "text": "あと{0}回捕獲可能"
+    },
+    "TrapHub.Texts.PageCounts.catches.Many": {
+      "en": "{0} catches left",
+      "zh": "还能捕获 {0} 次",
+      "text": "あと{0}回捕獲可能",
+      "counts": {
+        "other": "あと{0}回捕獲可能"
+      }
+    },
+    "TrapHub.Texts.PageCounts.hFootOneFloor.One": {
+      "en": "{0} trap on 1 floor",
+      "zh": "1 个楼层的 {0} 个陷阱",
+      "text": "1つの階にある罠{0}個"
+    },
+    "TrapHub.Texts.PageCounts.hFootOneFloor.Many": {
+      "en": "{0} traps on 1 floor",
+      "zh": "1 个楼层的 {0} 个陷阱",
+      "text": "1つの階にある罠{0}個",
+      "counts": {
+        "other": "1つの階にある罠{0}個"
+      }
+    },
+    "TrapHub.Texts.PageCounts.hFoot.One": {
+      "en": "{0} trap on {1} floors, starting with this floor",
+      "zh": "{1} 个楼层的 {0} 个陷阱，从本层开始",
+      "text": "{1}つの階にある罠{0}個、この階から開始"
+    },
+    "TrapHub.Texts.PageCounts.hFoot.Many": {
+      "en": "{0} traps on {1} floors, starting with this floor",
+      "zh": "{1} 个楼层的 {0} 个陷阱，从本层开始",
+      "text": "{1}つの階にある罠{0}個、この階から開始",
+      "counts": {
+        "other": "{1}つの階にある罠{0}個、この階から開始"
+      }
+    },
+    "TrapHub.about.Name": {
+      "en": "Trap Hub",
+      "zh": "陷阱中心",
+      "text": "Trap Hub"
+    },
+    "TrapHub.about.Description": {
+      "en": "See every trap at home in one window, grouped by floor and room, with each trap's catch, bait, wear and catch odds. The Check traps button collects every catch in one trip, starting on your floor, then baits every empty trap. Bait presets list baits in order, so when one runs out the next one is used, and they can re-bait empty traps without you walking over. Trap Hub only uses bait you allow. Open the window with the trap button in the HUD. You can also set each trap's catch sound to play normally, chime once or stay muted.",
+      "zh": "在一个窗口里查看家中所有陷阱，按楼层和房间分组，显示每个陷阱的猎物、诱饵、耐久和捕获概率。「巡查陷阱」按钮一趟拾取所有猎物（从你所在的楼层开始），再为所有空陷阱布饵。诱饵预设按顺序排列诱饵，一种用完就换下一种，还能自动为空陷阱布饵，不用你走过去。Trap Hub 只使用你允许的诱饵。点 HUD 中的陷阱按钮打开窗口。还可以把每种陷阱的捕获声音设为正常、只响一次或静音。",
+      "text": "家にあるすべての罠を1つのウィンドウで確認できます。階と部屋ごとにまとめ、それぞれの獲物、エサ、耐久度、捕獲率を表示します。「罠を見回る」ボタンを押すと、自分がいる階から順に1回でまわって獲物をすべて回収し、空の罠すべてにエサを置きます。エサのプリセットには使う順番にエサを並べておけるので、1つなくなると次のエサを使います。歩いて行かなくても空の罠にエサを補充できます。Trap Hubは許可したエサしか使いません。ウィンドウはHUDの罠ボタンで開きます。罠ごとの捕獲音は、通常どおり鳴らす、1回だけ鳴らす、ミュートから選べます。"
+    },
+    "TrapHub.config.Diagnostics.LogToFile": {
+      "en": "When true, what Trap Hub does is also written to BepInEx\\trap-hub.log, which is kept between game starts. Turn it on when reporting a problem.",
+      "zh": "设为 true 时，Trap Hub 的操作也会写入 BepInEx\\trap-hub.log，该文件在重启游戏后保留。报告问题时再打开。",
+      "text": "trueにすると、Trap Hubの動作をBepInEx\\trap-hub.logにも記録します。このファイルはゲームを再起動しても残ります。不具合を報告するときにオンにしてください。"
+    },
+    "TrapHub.config.General.PanelKey": {
+      "en": "Key that opens and closes the Trap Hub window, used with Shift while PanelKeyShift is true. Unbound by default: the trap button in the HUD's tool column opens the window. Set a key here to open it from the keyboard too.",
+      "zh": "打开和关闭 Trap Hub 窗口的按键。PanelKeyShift 为 true 时需同时按住 Shift。默认不绑定：HUD 工具栏中的陷阱按钮可以打开窗口。在这里设置按键后，也可以用键盘打开。",
+      "text": "Trap Hubのウィンドウを開閉するキーです。PanelKeyShiftがtrueのときはShiftと一緒に押します。最初は未設定で、HUDのツール列にある罠ボタンからウィンドウを開けます。キーボードでも開きたい場合は、ここでキーを設定してください。"
+    },
+    "TrapHub.config.General.PanelKeyShift": {
+      "en": "When true, the window opens with Shift and PanelKey together, so PanelKey alone is free for Check traps. Set it to false to open the window with PanelKey alone.",
+      "zh": "设为 true 时，需同时按住 Shift 和 PanelKey 才会打开窗口，单按 PanelKey 留给巡查陷阱。设为 false 则单按 PanelKey 即可打开窗口。",
+      "text": "trueにすると、ShiftとPanelKeyを一緒に押したときにウィンドウが開くので、PanelKeyだけを押す操作は罠の見回りに使えます。PanelKeyだけでウィンドウを開くにはfalseにしてください。"
+    },
+    "TrapHub.config.General.CheckKey": {
+      "en": "Key that checks every trap at once: collects every catch, then baits every empty trap from its preset. Unbound by default: the Check traps button in the HUD's Home Traps list does the same. Set a key here to check traps from the keyboard too.",
+      "zh": "一键巡查所有陷阱的按键：先拾取所有猎物，再按预设为空陷阱布饵。默认不绑定：HUD 家中陷阱列表里的巡查按钮可以做同样的事。在这里设置按键后，也可以用键盘巡查。",
+      "text": "すべての罠を一度に見回るキーです。獲物をすべて回収してから、空の罠すべてにプリセットに沿ってエサを置きます。最初は未設定で、HUDの家の罠リストにある「罠を見回る」ボタンでも同じことができます。キーボードでも見回りたい場合は、ここでキーを設定してください。"
+    },
+    "TrapHub.config.General.RebaitOnCheck": {
+      "en": "When true, Check traps also baits every trap it empties, in the same trip. When false, it baits only traps that are already empty. The Re-bait box beside the Check traps button in the HUD's Home Traps list sets this too.",
+      "zh": "设为 true 时，巡查陷阱会在同一趟中为拾取后的陷阱补饵。设为 false 时，只为本来就空着的陷阱布饵。HUD 家中陷阱列表里巡查按钮旁的「布饵」勾选框也会修改此项。",
+      "text": "trueにすると、罠の見回りで獲物を回収した罠にも、その場でエサを置きます。falseにすると、すでに空の罠にだけエサを置きます。HUDの家の罠リストで「罠を見回る」ボタンの横にある「エサ補充」のチェックボックスでも変更できます。"
+    },
+    "TrapHub.config.Interface.UiScale": {
+      "en": "How big Trap Hub's windows, panels and messages are, in percent, from 75 to 200. Set it to 0 to use the UiScale setting from Exiled's Toolkit instead.",
+      "zh": "Trap Hub 的窗口、面板和提示的大小（百分比），范围 75 到 200。设为 0 时改用 Exiled's Toolkit 的 UiScale 设置。",
+      "text": "Trap Hubのウィンドウ、パネル、メッセージの大きさ（パーセント）です。75から200まで設定できます。0にすると、代わりにExiled's ToolkitのUiScale設定を使います。"
+    },
+    "TrapHub.config.Sounds.LiveCaptureCage": {
+      "en": "The sound the Live Capture Cage makes while it holds a catch. Normal: plays like it normally does. Once: plays for 3 seconds, then stops. Muted: never plays. Not used while Quiet Traps is installed.",
+      "zh": "「活捉笼」捕获猎物后发出的声音。Normal：正常播放。Once：播放 3 秒后停止。Muted：不播放。安装了 Quiet Traps 时不生效。",
+      "text": "生け捕りケージに獲物がかかっている間の音です。Normal：通常どおり鳴ります。Once：3秒間鳴って止まります。Muted：鳴りません。Quiet Trapsがインストールされている間は使われません。"
+    },
+    "TrapHub.config.Sounds.SimpleBirdNet": {
+      "en": "The sound the Simple Bird Net makes while it holds a catch. Normal: plays like it normally does. Once: plays for 3 seconds, then stops. Muted: never plays. Not used while Quiet Traps is installed.",
+      "zh": "「简易捕鸟网」捕获猎物后发出的声音。Normal：正常播放。Once：播放 3 秒后停止。Muted：不播放。安装了 Quiet Traps 时不生效。",
+      "text": "簡易鳥網に獲物がかかっている間の音です。Normal：通常どおり鳴ります。Once：3秒間鳴って止まります。Muted：鳴りません。Quiet Trapsがインストールされている間は使われません。"
+    },
+    "TrapHub.config.Sounds.OtherTraps": {
+      "en": "The sound the Simple Mousetrap, Iron Animal Trap and Auto Trap Cage (the game gives all three one sound) makes while it holds a catch. Normal: plays like it normally does. Once: plays for 3 seconds, then stops. Muted: never plays. Not used while Quiet Traps is installed.",
+      "zh": "「简易捕鼠夹」、「铁制捕兽夹」和「自动诱捕笼」（游戏中这三种陷阱使用同一个声音）捕获猎物后发出的声音。Normal：正常播放。Once：播放 3 秒后停止。Muted：不播放。安装了 Quiet Traps 时不生效。",
+      "text": "簡易ネズミ捕り、鉄製の動物罠、自動捕獲ケージ（ゲームでは3つとも同じ音です）に獲物がかかっている間の音です。Normal：通常どおり鳴ります。Once：3秒間鳴って止まります。Muted：鳴りません。Quiet Trapsがインストールされている間は使われません。"
+    }
+  }
+}

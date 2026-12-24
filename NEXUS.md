@@ -25,7 +25,7 @@ Presets and allowed bait are kept in [font=Courier New]BepInEx\config\trap-hub.j
 
 Trap Hub does everything Trapline does, so install only one of them.
 
-Works in English and Chinese.
+Works in English, Chinese, Korean, Japanese, Russian and French. Korean, Japanese, Russian and French are machine translations and need Exiled's Toolkit 0.47.0 or later. The game has no French pack, so to get French, pick it in the Toolkit's Language setting.
 
 [size=5]Known issues[/size]
 None known.
@@ -35,7 +35,7 @@ None known.
 
 [size=5]Requirements[/size]
 [list]
-[*]Survival Log 1.2.24510. A game update can break it until the mod is updated.[/*]
+[*]Survival Log 1.2.24806. A game update can break it until the mod is updated.[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]. Install it first.[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.38.0 or newer. Trap Hub does not load without it. The Toolkit turns off Trap Hub's keys while you type, shows Trap Hub's messages as toasts while the window is closed, and applies settings you change on the Mod Manager's Mods screen without a restart. Its UI size setting also sets the size of the window.[/*]
 [*]Optional: [url=https://www.nexusmods.com/survivallog/mods/73]Mod Manager[/url]. With it, you can change every setting in game on its Mods screen and see what each one does, without opening the config file.[/*]
@@ -88,6 +88,8 @@ Open source under MIT: [url=https://github.com/AnExiledDev/SurvivalLog-TrapHub]g
 
 Trap Hub 包含 Trapline 的功能，两者请只装一个。安装前如已装有 Trapline，请从 [font=Courier New]BepInEx\plugins[/font] 文件夹中删除 [font=Courier New]Trapline.dll[/font]。
 
+支持英文、中文、韩文、日文、俄文和法文。韩文、日文、俄文和法文是机器翻译，需要 Exiled's Toolkit 0.47.0 或更高版本。游戏没有法语翻译包，想用法语请在 Toolkit 的「Language」设置中选择。
+
 [size=5]已知问题[/size]
 暂无。
 
@@ -95,7 +97,7 @@ Trap Hub 包含 Trapline 的功能，两者请只装一个。安装前如已装�
 
 [size=5]前置要求[/size]
 [list]
-[*]Survival Log 1.2.24510。游戏更新后模组可能暂时失效，直到模组更新为止。[/*]
+[*]Survival Log 1.2.24806。游戏更新后模组可能暂时失效，直到模组更新为止。[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]，请先安装。[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.38.0 或更新版本。没有它本模组不会加载。打字时，它让 Trap Hub 的按键不起作用。窗口关闭时，它把 Trap Hub 的消息显示为弹出通知。在 Mod Manager 的「模组」界面修改的设置，也靠它无需重启即可生效。它的界面大小设置还能调整窗口的大小。[/*]
 [*]可选：[url=https://www.nexusmods.com/survivallog/mods/73]Mod Manager[/url]。装了它，可以在游戏里它的「模组」界面修改每项设置，并看到每项的说明，不用打开配置文件。[/*]
