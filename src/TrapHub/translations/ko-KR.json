@@ -346,9 +346,9 @@
       "text": "{0}층"
     },
     "TrapHub.Texts.Page.here": {
-      "en": "You are here",
-      "zh": "你在这里",
-      "text": "현재 위치"
+      "en": "Your floor",
+      "zh": "你所在的楼层",
+      "text": "현재 층"
     },
     "TrapHub.Texts.Page.stArmed": {
       "en": "Armed",

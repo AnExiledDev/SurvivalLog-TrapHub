@@ -376,9 +376,9 @@
       "text": "Этаж {0}"
     },
     "TrapHub.Texts.Page.here": {
-      "en": "You are here",
-      "zh": "你在这里",
-      "text": "Вы здесь"
+      "en": "Your floor",
+      "zh": "你所在的楼层",
+      "text": "Ваш этаж"
     },
     "TrapHub.Texts.Page.stArmed": {
       "en": "Armed",

@@ -69,7 +69,7 @@ public static class Texts
         ("tabBait", new("Bait", "诱饵")),
         ("tabSettings", new("Settings", "设置")),
         ("floor", new("Floor {0}", "{0} 楼")),
-        ("here", new("You are here", "你在这里")),
+        ("here", new("Your floor", "你所在的楼层")),
         ("stArmed", new("Armed", "已布置")),
         ("stPrey", new("Prey", "有猎物")),
         ("stNoBait", new("No bait", "未布饵")),

@@ -42,7 +42,7 @@ public class PageScriptTests
         var page = Opened();
 
         Assert.Equal("Pantry|Pantry|Attic", page.Text("panel().querySelectorAll('.th-grp').map(function (n) { return n.querySelector('b').textContent; }).join('|')"));
-        Assert.Equal("Floor 1", page.Text("panel().querySelectorAll('.th-grp').filter(function (n) { return n.textContent.indexOf('You are here') >= 0; }).map(function (n) { return n.querySelector('em').textContent.split(' \u00b7 ')[0]; }).join('|')"));
+        Assert.Equal("Floor 1", page.Text("panel().querySelectorAll('.th-grp').filter(function (n) { return n.textContent.indexOf('Your floor') >= 0; }).map(function (n) { return n.querySelector('em').textContent.split(' \u00b7 ')[0]; }).join('|')"));
         Assert.Equal(4, (int)double.Parse(page.Text("panelButtons('pick').length")));
     }
 

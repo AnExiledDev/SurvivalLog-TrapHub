@@ -56,7 +56,7 @@
   // The plugin hands over the words in the game's language before every call (Texts.cs); English stands in until then.
   var ENGLISH = {
     tabTraps: 'Traps', tabBait: 'Bait', tabSettings: 'Settings', 'nTraps.one': '{0} trap', nTraps: '{0} traps', 'sumNeed.one': '{0} needs you', sumNeed: '{0} need you',
-    floor: 'Floor {0}', here: 'You are here', stArmed: 'Armed', stPrey: 'Prey', stNoBait: 'No bait', stHalted: 'Full', caught: 'Caught: {0}',
+    floor: 'Floor {0}', here: 'Your floor', stArmed: 'Armed', stPrey: 'Prey', stNoBait: 'No bait', stHalted: 'Full', caught: 'Caught: {0}',
     nextShort: 'Empty, will use {0}', nextNone: 'No allowed bait left for its preset', 'catches.one': '{0} catch left', catches: '{0} catches left',
     breaks: 'Breaks on its next catch', store: 'Catches stored: {0}', queued: 'Queued', take: 'Take', rebait: 'Re-bait', dismantle: 'Dismantle',
     confirm: 'Sure?', preset: 'Bait preset', typeDefault: 'Default ({0})', useDefault: 'Default', ownPick: 'Custom', none: 'None',
