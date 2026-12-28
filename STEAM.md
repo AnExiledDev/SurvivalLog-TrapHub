@@ -14,7 +14,7 @@ Description (Steam BBCode):
 [*]It also needs [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857695440]Exiled's Toolkit[/url] 0.51.0 or later and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857707463]Mod Manager[/url] 0.22.1 or later. Mod Manager also lets you change the settings in game.[/*]
 [*]BepInEx mods can do anything on your PC, and nobody checks them. Only install mods from authors you trust.[/*]
 [*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857707463]Mod Manager[/url] installs this mod when you subscribe and removes it when you unsubscribe.[/*]
-[*]Made for Survival Log 1.2.24806. A game update can break it until the mod is updated.[/*]
+[*]Made for Survival Log 1.3.25706. A game update can break it until the mod is updated.[/*]
 [/list]
 
 See every trap at home in one window: what each one holds, what bait it gets next, how worn it is and what it is likely to catch. Press Check traps in the game's Home Traps list to collect every catch, then bait every empty trap.
@@ -47,7 +47,7 @@ For bugs, send BepInEx\LogOutput.log and, if you turned on LogToFile, BepInEx\tr
 [*]还需要 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857695440]Exiled's Toolkit[/url] 0.51.0 或更高版本和 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857707463]Mod Manager[/url] 0.22.1 或更高版本。Mod Manager 还可以让你在游戏里修改设置。[/*]
 [*]BepInEx 模组能在你的电脑上做任何事，且无人审核。只安装你信任的作者的模组。[/*]
 [*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857707463]Mod Manager[/url] 会在你订阅时自动安装本模组，取消订阅时自动移除。[/*]
-[*]适用于 Survival Log 1.2.24806。游戏更新后模组可能暂时失效，直到模组更新为止。[/*]
+[*]适用于 Survival Log 1.3.25706。游戏更新后模组可能暂时失效，直到模组更新为止。[/*]
 [/list]
 
 在一个窗口里查看家中所有陷阱：每个陷阱里有什么、下次会放什么诱饵、磨损程度，以及可能捕到什么。点游戏家中陷阱列表里的「巡查陷阱」，就会先拾取所有猎物，再为所有空陷阱布饵。

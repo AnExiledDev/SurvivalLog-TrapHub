@@ -9,7 +9,7 @@
 - The picked trap has an Edit preset button that opens its bait preset.
 - Check all traps and the smaller buttons under it are off when there is nothing for them to do.
 - Needs Exiled's Toolkit 0.51.0 or newer.
-- Made for Survival Log 1.2.25264.
+- Made for Survival Log 1.3.25706.
 
 ## 0.6.17
 
