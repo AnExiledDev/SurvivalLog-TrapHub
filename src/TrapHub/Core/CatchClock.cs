@@ -57,9 +57,21 @@ public static class CatchClock
         }
         else if (startSeconds <= 0) return HourOf(nowSeconds);
 
-        var due = (long)Math.Ceiling((startSeconds + intervalSeconds - Slack) / HourSeconds);
-        var next = (long)nowSeconds / HourSeconds + 1;
+        return (int)(RollHour(nowSeconds, startSeconds, intervalSeconds) % 24);
+    }
 
-        return (int)(Math.Max(due, next) % 24);
+    /// <summary>
+    /// How many hour starts away the trap's next roll is, 1 for the next one. Null when it will not roll as it stands:
+    /// it has no start time, or it holds prey.
+    /// </summary>
+    public static int? HoursToRoll(int nowSeconds, int startSeconds, double intervalSeconds, bool holdsPrey) =>
+        holdsPrey || startSeconds <= 0 ? null : (int)(RollHour(nowSeconds, startSeconds, intervalSeconds) - nowSeconds / HourSeconds);
+
+    // The hour of the roll, counted from the start of the game's clock.
+    private static long RollHour(int nowSeconds, int startSeconds, double intervalSeconds)
+    {
+        var due = (long)Math.Ceiling((startSeconds + intervalSeconds - Slack) / HourSeconds);
+
+        return Math.Max(due, (long)nowSeconds / HourSeconds + 1);
     }
 }

@@ -385,11 +385,6 @@
       "zh": "已捕获：{0}",
       "text": "Capturé : {0}"
     },
-    "TrapHub.Texts.Page.next": {
-      "en": "Re-bait uses: {0}",
-      "zh": "布饵将使用：{0}",
-      "text": "Prochain appât : {0}"
-    },
     "TrapHub.Texts.Page.nextShort": {
       "en": "Empty, will use {0}",
       "zh": "空置，将使用{0}",
@@ -515,11 +510,6 @@
       "zh": "所有陷阱都已布置并有诱饵。",
       "text": "Tous vos pièges sont armés et appâtés."
     },
-    "TrapHub.Texts.Page.fBreaks": {
-      "en": "About to break",
-      "zh": "即将损坏",
-      "text": "Bientôt cassé"
-    },
     "TrapHub.Texts.Page.findTrap": {
       "en": "Find a trap, room or prey",
       "zh": "查找陷阱、房间或猎物",
@@ -579,11 +569,6 @@
       "en": "Back",
       "zh": "返回",
       "text": "Retour"
-    },
-    "TrapHub.Texts.Page.thisTrap": {
-      "en": "This trap",
-      "zh": "此陷阱",
-      "text": "Ce piège"
     },
     "TrapHub.Texts.Page.nextBait": {
       "en": "Next bait",
@@ -1060,6 +1045,21 @@
       "zh": "没有可用诱饵的陷阱：{0} 个。",
       "text": "Pièges sans appât utilisable : {0}."
     },
+    "TrapHub.Texts.Page.rollHead": {
+      "en": "Next chance to catch",
+      "zh": "下次捕获机会",
+      "text": "Prochaine chance de capture"
+    },
+    "TrapHub.Texts.Page.rollSoon": {
+      "en": "Within the hour",
+      "zh": "一小时内",
+      "text": "Dans l'heure"
+    },
+    "TrapHub.Texts.Page.editPreset": {
+      "en": "Edit preset",
+      "zh": "编辑预设",
+      "text": "Modifier le préréglage"
+    },
     "TrapHub.Texts.PageCounts.nTraps.One": {
       "en": "{0} trap",
       "zh": "{0} 个陷阱",
@@ -1128,6 +1128,20 @@
       "counts": {
         "one": "{0} piège sur {1} étages, en commençant par celui-ci",
         "other": "{0} pièges sur {1} étages, en commençant par celui-ci"
+      }
+    },
+    "TrapHub.Texts.PageCounts.rollIn.One": {
+      "en": "In {0} hour",
+      "zh": "{0} 小时后",
+      "text": "Dans {0} heure"
+    },
+    "TrapHub.Texts.PageCounts.rollIn.Many": {
+      "en": "In {0} hours",
+      "zh": "{0} 小时后",
+      "text": "Dans {0} heures",
+      "counts": {
+        "one": "Dans {0} heure",
+        "other": "Dans {0} heures"
       }
     },
     "TrapHub.about.Name": {

@@ -58,7 +58,8 @@ public sealed record TrapType(
 
 /// <summary>
 /// A placed trap as the game holds it right now. RollsAtNight says whether its next catch roll falls at night, when
-/// the night trapping talent counts.
+/// the night trapping talent counts. HoursToRoll is how many hour starts away that roll is, or null when the trap will
+/// not roll as it stands (it holds prey, is full, or the game has no start time for it).
 /// </summary>
 public sealed record Trap(
     long Id,
@@ -73,7 +74,8 @@ public sealed record Trap(
     int Durability,
     int MaxDurability,
     bool IsTakeQueued,
-    bool RollsAtNight = false);
+    bool RollsAtNight = false,
+    int? HoursToRoll = null);
 
 /// <summary>
 /// One stack of a bait item the player owns, in the bag or in home storage. HoursLeft is null for food that never spoils.

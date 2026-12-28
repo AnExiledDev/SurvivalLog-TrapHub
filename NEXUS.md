@@ -9,7 +9,7 @@ See every trap at home in one window: what each one holds, what bait it gets nex
 [size=5]Main features[/size]
 [list]
 [*][b]All traps at a glance[/b]: every trap at home, grouped by room with your floor marked. Each one shows its state, its bait, the catches it has stored and how many catches it has left before it breaks.[/*]
-[*][b]Find a trap fast[/b]: show the traps that need you, the armed ones or all of them, and search by trap, room or prey. The side panel lists what needs doing. Press a line to see those traps.[/*]
+[*][b]Find a trap fast[/b]: show the traps that need you, the armed ones or all of them, and search by trap, room or prey. The side panel lists what needs doing. Press a line to see those traps. It also says when a trap can next catch something.[/*]
 [*][b]Check all traps[/b]: collects every catch, starting on your floor with the nearest trap, then baits every empty trap from its preset. [b]This floor only[/b] does the same for the floor you are on. [b]Collect only[/b] and [b]Bait only[/b] do just one of the two.[/*]
 [*][b]In the game's trap list[/b]: the Home Traps list in the HUD gets three new controls. The Check traps button shows what the check will collect, bait and skip when you hover over it. The Re-bait traps button baits every trap that has no bait without collecting anything. The Re-bait box turns refilling emptied traps on or off. Each trap in the list shows its bait, its catch and the catches it has left.[/*]
 [*][b]Bait presets[/b]: a preset is an ordered list of baits, so when one runs out the next one is used. Each step can keep some back, and the preset can fall back to any allowed universal bait.[/*]
@@ -25,7 +25,7 @@ Presets and allowed bait are kept in [font=Courier New]BepInEx\config\trap-hub.j
 
 Trap Hub does everything Trapline does, so install only one of them.
 
-Works in English, Chinese, Korean, Japanese, Russian and French. Korean, Japanese, Russian and French are machine translations and need Exiled's Toolkit 0.47.0 or later. The game has no French pack, so to get French, pick it in the Toolkit's Language setting.
+Works in English, Chinese, Korean, Japanese, Russian and French. Korean, Japanese, Russian and French are machine translations. The game has no French pack, so to get French, pick it in the Toolkit's Language setting.
 
 [size=5]Known issues[/size]
 None known.
@@ -37,7 +37,7 @@ None known.
 [list]
 [*]Survival Log 1.2.24806. A game update can break it until the mod is updated.[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]. Install it first.[/*]
-[*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.38.0 or newer. Trap Hub does not load without it. The Toolkit turns off Trap Hub's keys while you type, shows Trap Hub's messages as toasts while the window is closed, and applies settings you change on the Mod Manager's Mods screen without a restart. Its UI size setting also sets the size of the window.[/*]
+[*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.51.0 or newer. Trap Hub does not load without it. The Toolkit turns off Trap Hub's keys while you type, shows Trap Hub's messages as toasts while the window is closed, and applies settings you change on the Mod Manager's Mods screen without a restart. Its UI size setting also sets the size of the window.[/*]
 [*]Optional: [url=https://www.nexusmods.com/survivallog/mods/73]Mod Manager[/url]. With it, you can change every setting in game on its Mods screen and see what each one does, without opening the config file.[/*]
 [/list]
 
@@ -72,7 +72,7 @@ Open source under MIT: [url=https://github.com/AnExiledDev/SurvivalLog-TrapHub]g
 [size=5]主要功能[/size]
 [list]
 [*][b]陷阱一览[/b]：家中所有陷阱按房间分组，并标出你所在的楼层。每个陷阱都会显示状态、诱饵、储存的猎物，以及损坏前还能捕获几次。[/*]
-[*][b]快速找到陷阱[/b]：可以只看需要处理的、已布置的或全部陷阱，也可以按陷阱、房间或猎物搜索。侧栏列出要处理的事，点一下就能看到对应的陷阱。[/*]
+[*][b]快速找到陷阱[/b]：可以只看需要处理的、已布置的或全部陷阱，也可以按陷阱、房间或猎物搜索。侧栏列出要处理的事，点一下就能看到对应的陷阱。侧栏还会显示陷阱下次可能捕获的时间。[/*]
 [*][b]巡查所有陷阱[/b]：先拾取所有猎物（从你所在楼层最近的陷阱开始），再按预设为所有空陷阱布饵。「仅本层」只处理你所在的楼层。「只拾取」和「只布饵」只做其中一步。[/*]
 [*][b]游戏的陷阱列表[/b]：HUD 中的家中陷阱列表多了三个控件。鼠标移到「巡查陷阱」按钮上，可以看到这次巡查会拾取、布饵和跳过哪些陷阱。「陷阱补饵」按钮只为没有诱饵的陷阱布饵，不拾取猎物。旁边的「布饵」勾选框决定是否为拾取后的陷阱补饵。列表里每个陷阱还会显示诱饵、猎物和剩余可捕获次数。[/*]
 [*][b]诱饵预设[/b]：预设是按顺序排列的诱饵清单，一种用完就换下一种。每一步都可以保留一定数量，预设还可以在最后改用任意已允许的广谱诱饵。[/*]
@@ -88,7 +88,7 @@ Open source under MIT: [url=https://github.com/AnExiledDev/SurvivalLog-TrapHub]g
 
 Trap Hub 包含 Trapline 的功能，两者请只装一个。安装前如已装有 Trapline，请从 [font=Courier New]BepInEx\plugins[/font] 文件夹中删除 [font=Courier New]Trapline.dll[/font]。
 
-支持英文、中文、韩文、日文、俄文和法文。韩文、日文、俄文和法文是机器翻译，需要 Exiled's Toolkit 0.47.0 或更高版本。游戏没有法语翻译包，想用法语请在 Toolkit 的「Language」设置中选择。
+支持英文、中文、韩文、日文、俄文和法文。韩文、日文、俄文和法文是机器翻译。游戏没有法语翻译包，想用法语请在 Toolkit 的「Language」设置中选择。
 
 [size=5]已知问题[/size]
 暂无。
@@ -99,7 +99,7 @@ Trap Hub 包含 Trapline 的功能，两者请只装一个。安装前如已装�
 [list]
 [*]Survival Log 1.2.24806。游戏更新后模组可能暂时失效，直到模组更新为止。[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]，请先安装。[/*]
-[*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.38.0 或更新版本。没有它本模组不会加载。打字时，它让 Trap Hub 的按键不起作用。窗口关闭时，它把 Trap Hub 的消息显示为弹出通知。在 Mod Manager 的「模组」界面修改的设置，也靠它无需重启即可生效。它的界面大小设置还能调整窗口的大小。[/*]
+[*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.51.0 或更新版本。没有它本模组不会加载。打字时，它让 Trap Hub 的按键不起作用。窗口关闭时，它把 Trap Hub 的消息显示为弹出通知。在 Mod Manager 的「模组」界面修改的设置，也靠它无需重启即可生效。它的界面大小设置还能调整窗口的大小。[/*]
 [*]可选：[url=https://www.nexusmods.com/survivallog/mods/73]Mod Manager[/url]。装了它，可以在游戏里它的「模组」界面修改每项设置，并看到每项的说明，不用打开配置文件。[/*]
 [/list]
 

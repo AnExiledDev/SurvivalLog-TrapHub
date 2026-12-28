@@ -257,41 +257,51 @@ internal sealed class GameTraps : ITrapGame
         var slot = _slots.TryGetValue(slotName, out var known) ? known : (Map: Floors.GroundMap, Room: 0);
         var hasStore = catalog.Types.TryGetValue(trap.TrapConfigId, out var type) && type.HasStore;
 
+        var state = TrapStates.FromHud(traps.GetTrapHudStatus(trap));
+        var (rollsAtNight, hoursToRoll) = NextRoll(config, traps, trap, now);
+
         return new Trap(
             trap.InstanceId,
             trap.TrapConfigId,
             slot.Room,
             Floors.Level(slot.Map),
             SlotPosition(config, slotName),
-            TrapStates.FromHud(traps.GetTrapHudStatus(trap)),
+            state,
             trap.HasPrey ? trap.PreyItemConfigId : 0,
             trap.BaitItemConfigId,
             hasStore ? TrapManager.GetStoreItemCount(trap) : 0,
             trap.CurrentDurability,
             trap.MaxDurability,
             actions != null && actions.HasActionInQueue(roleId, PickupPreyAction, trap.InstanceId),
-            RollsAtNight(config, traps, trap, now));
+            rollsAtNight,
+            state == TrapState.Halted ? null : hoursToRoll);
     }
 
     /// <summary>
-    /// Whether the trap's next catch roll falls at night, from its start time and the catch interval the game rolls by
-    /// (TrapManager.GetCaptureIntervalSeconds, which moves each trap's interval up to an hour either way). If either
-    /// can't be read, the current hour is used, as the game's trap panel does.
+    /// Whether the trap's next catch roll falls at night and how many hours away it is, from its start time and the catch
+    /// interval the game rolls by (TrapManager.GetCaptureIntervalSeconds, which moves each trap's interval up to an hour
+    /// either way). If either can't be read, the current hour is used, as the game's trap panel does.
     /// </summary>
-    private bool RollsAtNight(ConfigManager config, TrapManager traps, PlacedTrap trap, int now)
+    private (bool IsAtNight, int? Hours) NextRoll(ConfigManager config, TrapManager traps, PlacedTrap trap, int now)
     {
         try
         {
             var row = config._Config_Trap_Dict is { } rows && rows.TryGetValue(trap.TrapConfigId, out var found) ? found : null;
 
-            if (row != null) return CatchClock.IsNight(CatchClock.NextRollHour(now, trap.CaptureStartTotalSeconds, traps.GetCaptureIntervalSeconds(trap, row), trap.HasPrey, trap.InstanceId));
+            if (row != null)
+            {
+                var start = trap.CaptureStartTotalSeconds;
+                var interval = traps.GetCaptureIntervalSeconds(trap, row);
+
+                return (CatchClock.IsNight(CatchClock.NextRollHour(now, start, interval, trap.HasPrey, trap.InstanceId)), CatchClock.HoursToRoll(now, start, interval, trap.HasPrey));
+            }
         }
         catch (Exception ex)
         {
             ReportOnce("catch hour", ex);
         }
 
-        return CatchClock.IsNight(CatchClock.HourOf(now));
+        return (CatchClock.IsNight(CatchClock.HourOf(now)), null);
     }
 
     /// <summary>

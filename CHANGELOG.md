@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.7.0
+
+- The window has a new look, the same as Cooking Hub and Crafting Hub. The jobs waiting for you are on the left, your traps are in the middle grouped by room, and the trap you pick is on the right.
+- The window now says when your traps can next catch something, for the whole home and for the trap you pick.
+- Press a line under what needs doing to see only those traps. Press it again to see them all.
+- You can turn "Refill traps you empty" on or off in the window. It is next to Check all traps and on the Settings tab.
+- The picked trap has an Edit preset button that opens its bait preset.
+- Check all traps and the smaller buttons under it are off when there is nothing for them to do.
+- Needs Exiled's Toolkit 0.51.0 or newer.
+- Made for Survival Log 1.2.25264.
+
 ## 0.6.17
 
 - Now in Korean, Japanese, Russian and French too. These are machine translations. They need Exiled's Toolkit 0.47.0 or later.

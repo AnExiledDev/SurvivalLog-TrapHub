@@ -13,7 +13,9 @@
   // The name the plugin's own UI size setting draws Trap Hub's panels at (Interface > UiScale).
   var UI_SIZE_NAME = 'TrapHub';
   var BUSY_TIMEOUT_MS = 5000;
-  var MAX_ROWS = 240;
+  // Cards and rows drawn at first, and added each time the player scrolls near the end.
+  var TRAP_STEP = 24;
+  var BAIT_STEP = 30;
   var MAX_ADD = 30;
   var MAX_KEEP = 99;
   var MAX_NAMES = 3;
@@ -25,6 +27,9 @@
   var TAB_WORD = { traps: 'tabTraps', bait: 'tabBait', settings: 'tabSettings' };
   var STATE_WORD = { armed: 'stArmed', prey: 'stPrey', nobait: 'stNoBait', halted: 'stHalted' };
   var SHOWS = [['needs', 'needsYou'], ['armed', 'stArmed'], ['all', 'fAll']];
+  var STATE_TONE = { armed: 'good', prey: 'warn', nobait: 'bad', halted: 'warn' };
+  // The jobs on the left: the filter each one turns on, its name and the colour of its count.
+  var TODOS = [['collect', 'tCollect', 'ex-good'], ['bait', 'tBait', 'ex-warn'], ['nobait', 'tNoBaitLeft', 'ex-bad'], ['worn', 'tBreaks', 'ex-warn'], ['halted', 'stHalted', 'ex-soft']];
   var BAIT_SHOWS = [['owned', 'fOwned'], ['allowed', 'fAllowed'], ['blocked', 'fBlocked'], ['inpreset', 'fInPreset'], ['all', 'fAll']];
   var KINDS = ['universal', 'preference', 'specialized', 'balanced', 'other'];
   var KIND_WORD = { universal: 'kUniversal', preference: 'kPreference', specialized: 'kSpecialized', balanced: 'kBalanced', other: 'kOther' };
@@ -33,11 +38,10 @@
   var AUTOS = [['off', 'autoOff'], ['nearby', 'autoNearby'], ['always', 'autoAlways']];
   // Presses the page answers itself; everything else goes to the plugin.
   var LOCAL = {
-    tab: pickTab, pick: pickTrap, 'goto': gotoTrap, back: function () { pickTrap(state.sel); },
-    show: function (v) { state.show = v; render(); },
+    tab: pickTab, pick: pickTrap, 'goto': gotoTrap, show: toggleShow,
     bait: pickBait, baitback: function () { pickBait(state.baitSel); },
-    filter: function (v) { state.baitShow = v; render(); },
-    kind: function (v) { state.kind = state.kind === v ? '' : v; render(); },
+    filter: function (v) { showBaits(function () { state.baitShow = v; }); }, allowshown: allowShown,
+    kind: function (v) { showBaits(function () { state.kind = state.kind === v ? '' : v; }); },
     preset: pickPreset, presetgo: function (v) { state.tab = 'bait'; pickPreset(v); }, newpreset: newPreset,
     stepup: function (i) { moveStep(+i, -1); }, stepdown: function (i) { moveStep(+i, 1); }, stepdel: removeStep,
     keepless: function (i) { changeKeep(+i, -1); }, keepmore: function (i) { changeKeep(+i, 1); }, stepadd: addStep,
@@ -53,15 +57,15 @@
   var ENGLISH = {
     tabTraps: 'Traps', tabBait: 'Bait', tabSettings: 'Settings', 'nTraps.one': '{0} trap', nTraps: '{0} traps', 'sumNeed.one': '{0} needs you', sumNeed: '{0} need you',
     floor: 'Floor {0}', here: 'You are here', stArmed: 'Armed', stPrey: 'Prey', stNoBait: 'No bait', stHalted: 'Full', caught: 'Caught: {0}',
-    next: 'Re-bait uses: {0}', nextShort: 'Empty, will use {0}', nextNone: 'No allowed bait left for its preset', 'catches.one': '{0} catch left', catches: '{0} catches left',
+    nextShort: 'Empty, will use {0}', nextNone: 'No allowed bait left for its preset', 'catches.one': '{0} catch left', catches: '{0} catches left',
     breaks: 'Breaks on its next catch', store: 'Catches stored: {0}', queued: 'Queued', take: 'Take', rebait: 'Re-bait', dismantle: 'Dismantle',
     confirm: 'Sure?', preset: 'Bait preset', typeDefault: 'Default ({0})', useDefault: 'Default', ownPick: 'Custom', none: 'None',
     empty: 'No traps placed at home yet.', noMatch: 'No traps match.', keepN: 'keep {0}', notTaken: 'This trap can\'t use this bait',
     oddsNow: 'Catch odds now', otherPrey: 'Other prey', nothing: 'Nothing', wear: 'Wear', needsYou: 'Needs you', fAll: 'All',
-    allFine: 'All your traps are armed and baited.', fBreaks: 'About to break', findTrap: 'Find a trap, room or prey',
+    allFine: 'All your traps are armed and baited.', findTrap: 'Find a trap, room or prey',
     checkAll: 'Check all traps ({0})', checkNote: 'Traps to collect from: {0}. Traps to bait: {1}.', checkFloor: 'This floor only ({0})',
     takeOnly: 'Collect only ({0})', baitOnly: 'Bait only ({0})', tCollect: 'Collect', tBait: 'Set bait', tNoBaitLeft: 'No bait left',
-    tNoBaitLeftSub: 'Allow more bait, or add some to its preset', tBreaks: 'Breaks soon', back: 'Back', thisTrap: 'This trap',
+    tNoBaitLeftSub: 'Allow more bait, or add some to its preset', tBreaks: 'Breaks soon', back: 'Back',
     nextBait: 'Next bait', inTrap: 'In the trap', noSaveYet: 'Save the game once to pick presets per trap.', tabPresets: 'Bait presets',
     typeUses: 'Each trap type uses', newPreset: 'New preset', name: 'Name', steps: 'Bait order',
     stepsNote: 'Trap Hub uses the first bait in this list that you have more of than its Keep number.', noSteps: 'No baits yet. Add some below.', keep: 'Keep',
@@ -83,7 +87,7 @@
     keyWindowNote: 'Change the keys in the mod config: PanelKey, PanelKeyShift and CheckKey.', keyOff: 'Not set', footWindow: 'this window',
     keyNone: 'No key is set. Use the trap button on the left of the screen.',
     presetFile: 'Presets and allowed bait are kept in BepInEx/config/trap-hub.json, shared by every save.', escClose: 'Esc to close',
-    tip: 'Your traps: catches, bait and wear',
+    tip: 'Your traps: catches, bait and wear', rollHead: 'Next chance to catch', rollSoon: 'Within the hour', 'rollIn.one': 'In {0} hour', rollIn: 'In {0} hours', editPreset: 'Edit preset',
     hEmpty: 'empty, will use', hNoBait: 'empty, no bait left', hWornOut: 'worn out, repair or replace', hFull: 'full, collect to restart', hLeft: '{0} left', hStored: 'Stored catch', hNextCheck: 'Next check:', hPrey: '{0} prey', hToBait: '{0} to bait', hWorn: '{0} about to break', hCollect: 'Collect {0}', hBaitWith: 'Bait with {0}', hRebaitOn: 'RE-BAIT IS ON', hRefill: 'Refill traps you empty', hRefillWith: 'refill with', 'hFoot.one': '{0} trap on {1} floors, starting with this floor', hFoot: '{0} traps on {1} floors, starting with this floor', 'hFootOneFloor.one': '{0} trap on 1 floor', hFootOneFloor: '{0} traps on 1 floor', hIdle: 'Nothing to check: every trap is armed and baited.', hSkipBreaks: '{0} in {1} breaks on its next catch, so it is emptied but not re-baited.', hSkipNoBait: '{0} in {1} has no bait left, so it is skipped.', hSkipMore: '{0} more skipped.',
     hRebaitAll: 'Re-bait traps', hFillFoot: 'Traps getting bait now: {0}. Catches stay in the traps.',
     hFillIdle: 'Nothing to re-bait: every trap that takes bait has some.', hFillNone: 'Traps with no bait left to use: {0}.'
@@ -92,11 +96,11 @@
   var state = {
     data: { ready: false, note: '' }, isOpen: false, isLive: false, key: '', badge: 0, tab: 'traps', sel: '', show: 'all', trapSearch: '',
     baitSel: 0, baitShow: 'owned', kind: '', search: '', presetId: '', draft: null, draftOf: '', pendingNewFrom: null, addSearch: '',
-    armed: '', isTyping: false, isStale: false
+    armed: '', typing: null, trapRows: TRAP_STEP, baitRows: BAIT_STEP, useRows: TRAP_STEP
   };
   var cat = { types: {}, baits: {}, prey: {}, baitList: [], typeList: [] };
   // Looked up for every row on every refresh, so they are maps built once per view rather than list scans.
-  var allowedSet = {};
+  var allowedSet = new Set();
   var presetUses = {};
   var ui = null;
   var isBusy = false;
@@ -123,12 +127,6 @@
   }
 
   // A count with its number picked out, as in "3 need you": the number is bold, the rest is plain.
-  function sayCount(key, count) {
-    var parts = window.ExiledText.countNamedLine(words(), key, count).split('{0}');
-
-    return put(el('span'), text(parts[0]), el('b', '', window.ExiledText.number(count)), text(parts.slice(1).join('{0}')));
-  }
-
   // Through the Toolkit's bridge. Nothing goes before its page API is there; the page says it is ready once it is.
   function send(message) {
     if (etk) etk.send(PREFIX, message);
@@ -150,17 +148,15 @@
     clearTimeout(busyTimer);
   }
 
-  function el(tag, className, content) {
-    var node = document.createElement(tag);
+  // ---------- pieces ----------
 
-    if (className) node.className = className;
-    if (content != null) node.textContent = content;
-
-    return node;
+  // The shared look, which the plugin sends ahead of this script.
+  function look() {
+    return window.ExiledLook;
   }
 
-  function text(content) {
-    return content ? document.createTextNode(content) : null;
+  function el(tag, className, content) {
+    return look().el(document, tag, className, content);
   }
 
   function put(parent) {
@@ -171,230 +167,284 @@
     return parent;
   }
 
-  function setClass(node, name, isOn) {
-    var names = String(node.className || '').split(' ').filter(function (n) { return n !== '' && n !== name; });
+  function write(node, content) {
+    look().text(node, content);
 
-    if (isOn) names.push(name);
+    return node;
+  }
 
-    node.className = names.join(' ');
+  // Words that stay the same until the game's language changes. drawWords writes them.
+  function word(node, key) {
+    ui.words.push([node, key]);
+
+    return node;
+  }
+
+  function drawWords() {
+    ui.words.forEach(function (pair) {
+      if (pair[0].tagName === 'INPUT') look().attr(pair[0], 'placeholder', say(pair[1]));
+      else write(pair[0], say(pair[1]));
+    });
   }
 
   function act(node, action, args) {
-    node.setAttribute('data-act', action);
-
-    if (args != null) node.setAttribute('data-args', String(args));
-
-    return node;
-  }
-
-  function button(content, action, args, isEnabled, extraClass) {
-    return plainButton('th-btn' + (extraClass ? ' ' + extraClass : ''), content, action, args, isEnabled);
-  }
-
-  // A button without the panel button look: the small arrows, crosses and steppers.
-  function plainButton(className, content, action, args, isEnabled) {
-    var node = act(el('button', className, content), action, args);
-
-    if (isEnabled === false) node.disabled = true;
+    look().attr(node, 'data-act', action);
+    look().attr(node, 'data-args', args);
 
     return node;
   }
 
-  function chip(content, action, args, isOn, count, iconItem) {
-    var node = act(el('button', 'th-chip' + (isOn ? ' th-on' : '') + (iconItem ? ' th-ic' : '')), action, args);
-
-    put(node, iconItem ? icon(iconItem, 'th-i18') : null, content ? el('span', '', content) : null, count != null ? el('span', 'th-n', String(count)) : null);
+  // A button that comes and goes. While hidden it has no action either.
+  function offer(node, isShown, action, args, isOn) {
+    look().show(node, isShown);
+    look().off(node, isOn === false);
+    act(node, isShown ? action : null, isShown ? args : null);
 
     return node;
   }
 
-  // A row of choices where one is on, like the game's tab strips; a choice may carry a count, and each sends its
-  // value after the given prefix.
-  function segment(choices, current, action, isEnabled, argsPrefix) {
-    var seg = el('div', 'th-seg');
+  function textBox(field, key) {
+    var input = el('input');
 
-    choices.forEach(function (c) {
-      seg.appendChild(put(plainButton('th-sg' + (c[0] === current ? ' th-on' : ''), c[1], action, (argsPrefix || '') + c[0], isEnabled !== false),
-        c[2] != null ? el('span', 'th-n', String(c[2])) : null));
+    input.setAttribute('data-field', field);
+
+    return word(input, key);
+  }
+
+  function searchBox(field, key) {
+    return put(el('div', 'ex-find'), textBox(field, key));
+  }
+
+  // The box the player is typing in keeps what they typed.
+  function fill(input, value) {
+    if (state.typing !== input && input.value !== value) input.value = value;
+  }
+
+  function heading(key) {
+    var node = el('div', 'ex-h');
+
+    node.thCount = el('em');
+
+    return put(node, word(el('span'), key), node.thCount);
+  }
+
+  // An icon in a box of a fixed size. Without a picture, or with a broken one, the box shows the name's first letter.
+  function pic(size) {
+    var node = el('span', 'th-pic ' + size);
+
+    node.thSize = size;
+    node.thImg = node.appendChild(el('img'));
+
+    return node;
+  }
+
+  function drawPic(node, item) {
+    var src = item && item.icon || '';
+    var letter = item ? String(item.name || '?').charAt(0).toUpperCase() : '';
+
+    if (node.thSrc === src && node.thLetter === letter) return node;
+
+    node.thSrc = src;
+    node.thLetter = letter;
+    look().cls(node, 'th-pic ' + node.thSize + (src ? '' : ' none'));
+    look().attr(node, 'data-letter', letter);
+    look().img(node.thImg, src);
+
+    return node;
+  }
+
+  function onBrokenPicture(e) {
+    var box = e.target && e.target.tagName === 'IMG' && e.target.parentNode;
+
+    if (box && box.thSize) look().cls(box, 'th-pic ' + box.thSize + ' none');
+  }
+
+  // A row of small icons.
+  function drawPics(parent, items, size) {
+    look().list(parent, items, function (item) { return item.id; }, function () { return pic(size); }, drawPic);
+  }
+
+  // Buttons where one or more can be on: {args, label, count, isOn, item}.
+  function drawChoices(parent, action, choices, isEnabled) {
+    look().list(parent, choices, function (c) { return c.args; }, function (c) {
+      var node = el('button', 'ex-chip');
+
+      node.thPic = c.item ? node.appendChild(pic('p18')) : null;
+      node.thSay = node.appendChild(el('span'));
+      node.thCount = c.count != null ? node.appendChild(el('b')) : null;
+
+      return node;
+    }, function (node, c) {
+      look().cls(node, 'ex-chip' + (c.isOn ? ' on' : ''));
+      look().off(node, isEnabled === false);
+      act(node, action, c.args);
+      write(node.thSay, c.label);
+
+      if (node.thPic) drawPic(node.thPic, c.item);
+      if (node.thCount) write(node.thCount, c.count);
     });
-
-    return seg;
   }
 
-  function switchButton(isOn, action) {
-    return act(el('button', 'th-tog' + (isOn ? ' th-on' : '')), action);
+  function drawPill(node, content, tone) {
+    look().show(node, !!content);
+    look().cls(node, 'ex-pill' + (tone ? ' ' + tone : ''));
+    write(node, content);
   }
 
-  function tag(content, colorClass) {
-    return el('span', 'th-pill' + (colorClass ? ' ' + colorClass : ''), content);
+  function drawSwitch(node, isOn) {
+    look().cls(node, 'ex-sw' + (isOn ? ' on' : ''));
   }
 
-  function section(title, right) {
-    var head = el('div', 'th-sect', title);
+  // Puts one node in a place that shows one at a time. The others stay built, out of the page.
+  function swap(place, node) {
+    if (node.parentNode === place) return;
 
-    if (right) head.appendChild(right);
-
-    return head;
+    place.textContent = '';
+    place.appendChild(node);
   }
 
-  function setRow(label, note, control, extraClass) {
-    return put(el('div', 'th-setrow' + (extraClass ? ' ' + extraClass : '')), put(el('div', 'th-lbl'), el('b', '', label), note ? el('small', '', note) : null), control);
+  function svg(path) {
+    var node = document.createElementNS(SVG_NS, 'svg');
+    var shape = document.createElementNS(SVG_NS, 'path');
+
+    node.setAttribute('viewBox', '0 0 24 24');
+    shape.setAttribute('d', path);
+    shape.setAttribute('fill', 'currentColor');
+    node.appendChild(shape);
+
+    return node;
   }
 
-  function kv(grid, key, value) {
-    put(grid, el('span', 'th-k', key), typeof value === 'string' ? el('b', '', value) : value);
-  }
-
-  function disableAll(scope, action) {
-    scope.querySelectorAll('[data-act]').forEach(function (node) {
-      if (node.getAttribute('data-act') === action) node.disabled = true;
-    });
+  function idOf(thing) {
+    return thing.id;
   }
 
   var CSS = [
-    '#th-root{--ac:#FFC83A;--tx:#f0e8d8;--t2:#cbbfa8;--t3:#a89a82;--t4:#7a6e5a;--ln:rgba(220,188,120,.20);--ls:rgba(220,188,120,.11);--cf:rgba(70,58,44,.55);--gr:#8cc56a;--rd:#e57373;--or:#ffa726;--glow:0 0 0 1px rgba(255,200,58,.55),0 0 14px rgba(255,200,58,.22);position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif;color:var(--tx);user-select:none;font-size:14px}',
-    '#th-root *{box-sizing:border-box}',
-    '#th-root button{font:inherit}',
-    '.th-win{position:relative;width:min(1580px,96vw);height:min(920px,92vh);display:flex;flex-direction:column;padding:22px 26px 14px;border:1px solid rgba(220,188,120,.28);border-radius:4px;background:radial-gradient(ellipse at 15% 0%,rgba(150,100,40,.30),transparent 55%),linear-gradient(180deg,#3a3129 0%,#2b241d 55%,#241e18 100%);box-shadow:0 18px 60px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,220,150,.08)}',
-    '.th-win::before{content:"";position:absolute;left:24px;right:24px;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--ac),transparent);opacity:.75}',
-    '.th-whd{display:flex;align-items:center;gap:14px;padding-bottom:14px;border-bottom:1px solid var(--ln)}',
-    '.th-logo{width:46px;height:46px;flex:none;border-radius:4px;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#ffd25a,#e8a91c);color:#2a1f10;box-shadow:0 2px 8px rgba(0,0,0,.4)}',
-    '.th-logo svg{width:28px;height:28px;fill:currentColor}',
-    '.th-ttl{font-size:26px;letter-spacing:6px;text-transform:uppercase;color:#fff;font-weight:700;line-height:1.1;text-shadow:0 2px 6px rgba(0,0,0,.5)}',
-    '.th-ttl small{display:block;font-size:14px;letter-spacing:0;text-transform:none;color:var(--t3);font-weight:400;margin-top:4px;text-shadow:none}.th-ttl small b{color:var(--ac)}',
-    '.th-tabs{margin-left:auto;display:flex;gap:6px}',
-    '.th-tab{position:relative;padding:8px 20px;border:1px solid var(--ln);border-radius:3px;background:rgba(0,0,0,.18);color:var(--t2);font-size:15px;cursor:pointer;white-space:nowrap}',
-    '.th-tab:hover{color:#fff;border-color:rgba(255,200,58,.45)}.th-tab.th-on{color:var(--ac);border-color:var(--ac);background:rgba(255,200,58,.13);box-shadow:var(--glow);font-weight:700}',
-    '.th-tab .th-n{position:absolute;top:-9px;right:-9px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#d84a3a;color:#fff;font-size:12px;font-weight:700;line-height:20px;text-align:center}',
-    '.th-x{width:36px;height:36px;flex:none;padding:0;border:1px solid var(--ln);border-radius:3px;background:rgba(0,0,0,.18);color:var(--t3);font-size:20px;line-height:32px;cursor:pointer}.th-x:hover{color:#fff;border-color:var(--ac)}',
-    '.th-wbody{flex:1;min-height:0;display:flex;gap:18px;padding-top:14px}',
-    '.th-main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:10px}',
-    '.th-side{width:430px;flex:none;min-height:0;display:flex;flex-direction:column;gap:10px;padding:14px 16px;border:1px solid var(--ls);border-radius:3px;background:rgba(0,0,0,.18)}',
-    '.th-c330{width:330px;flex:none;min-height:0;display:flex;flex-direction:column;gap:10px}.th-c330>.th-scroll{flex:1}',
-    '.th-scroll{min-height:0;overflow-y:auto;padding-right:6px}',
-    '.th-scroll::-webkit-scrollbar{width:6px}.th-scroll::-webkit-scrollbar-thumb{background:rgba(255,200,58,.35);border-radius:3px}',
-    '.th-wfoot{display:flex;align-items:center;gap:16px;margin-top:12px;padding-top:10px;border-top:1px solid var(--ln);color:var(--t3);font-size:14px}',
-    '.th-status{flex:1;min-width:0;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-    '.th-kbd{display:inline-block;font-family:Consolas,monospace;font-size:13px;color:var(--tx);border:1px solid var(--ln);border-bottom-width:2px;border-radius:3px;padding:0 6px;margin-right:6px;background:rgba(0,0,0,.25)}',
-    '.th-kbd.th-key{font-size:16px;padding:4px 10px;min-width:84px;text-align:center;flex:none}',
-    '.th-sect{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--ac);margin:6px 0 8px}',
-    '.th-sect::before{content:"";width:4px;height:16px;background:var(--ac);flex:none;border-radius:1px}',
-    '.th-sect::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--ln),transparent);order:1}',
-    '.th-sect .th-r{order:2;letter-spacing:0;text-transform:none;font-weight:400;font-size:13px;color:var(--t3)}',
-    '.th-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;border:1px solid var(--ln);border-radius:3px;background:linear-gradient(180deg,rgba(92,78,60,.9),rgba(66,55,42,.92));color:var(--tx);font-size:14px;cursor:pointer;white-space:nowrap}',
-    '.th-btn:hover:not(:disabled){border-color:var(--ac);color:#fff}.th-btn:disabled{opacity:.4;cursor:default}',
-    '.th-btn.th-sm{padding:4px 10px;font-size:13px}',
-    '.th-btn.th-gold{background:linear-gradient(180deg,#ffd25a,#e8a91c);border-color:#ffd25a;color:#2a1f10;font-weight:700}.th-btn.th-gold:hover:not(:disabled){color:#000;box-shadow:var(--glow)}',
-    '.th-btn.th-big{width:100%;padding:13px;font-size:18px}',
-    '.th-btn.th-ghost{background:none;border-color:transparent;color:var(--t3);padding-left:0;align-self:flex-start}.th-btn.th-ghost:hover:not(:disabled){color:var(--ac);border-color:transparent}',
-    '.th-btn.th-danger:hover:not(:disabled),.th-btn.th-armed{border-color:var(--rd);color:var(--rd)}',
-    '.th-btn.th-ok{color:var(--gr)}.th-btn.th-no{color:var(--t3)}',
-    '.th-seg{display:inline-flex;border:1px solid var(--ln);border-radius:3px;overflow:hidden;flex:none}',
-    '.th-sg{padding:6px 14px;border:none;border-right:1px solid var(--ls);background:rgba(0,0,0,.18);color:var(--t2);font-size:14px;cursor:pointer;white-space:nowrap}.th-sg:last-child{border-right:none}.th-sg:hover:not(:disabled){color:#fff}.th-sg:disabled{opacity:.4;cursor:default}',
-    '.th-sg.th-on{background:var(--ac);color:#2a1f10;font-weight:700}.th-sg .th-n{margin-left:6px;opacity:.7}',
-    '.th-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}',
-    '.th-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:3px;background:rgba(0,0,0,.2);border:1px solid var(--ln);color:var(--t2);font-size:13px;cursor:pointer;white-space:nowrap}',
-    '.th-chip.th-ic{padding-left:4px}.th-chip:hover:not(:disabled){border-color:rgba(255,200,58,.6);color:#fff}.th-chip:disabled{opacity:.4;cursor:default}',
-    '.th-chip.th-on{border-color:var(--ac);color:var(--ac);background:rgba(255,200,58,.12)}.th-chip .th-n{color:var(--ac);font-weight:600}',
-    '.th-chip.th-add{border-style:dashed;color:var(--t3);background:none}',
-    '.th-inp{font:inherit;font-size:14px;color:#fff;background:rgba(0,0,0,.35);border:1px solid var(--ln);border-radius:3px;padding:6px 10px;user-select:text}',
-    '.th-inp:focus{outline:none;border-color:var(--ac)}.th-inp.th-small{font-size:13px;padding:4px 8px;width:100%}.th-inp.th-name{font-size:17px;font-weight:700;width:320px}',
-    '.th-tog{width:40px;height:22px;padding:0;border-radius:11px;background:rgba(0,0,0,.35);border:1px solid var(--ln);position:relative;flex:none;cursor:pointer}',
-    '.th-tog::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--t4);transition:left .15s}',
-    '.th-tog.th-on{background:rgba(255,200,58,.3);border-color:var(--ac)}.th-tog.th-on::after{left:21px;background:var(--ac)}',
-    '.th-stepper{display:inline-flex;align-items:center;border:1px solid var(--ln);border-radius:3px;overflow:hidden;font-size:13px;flex:none}',
-    '.th-stp{padding:1px 8px;color:var(--t3);background:rgba(0,0,0,.2);border:none;cursor:pointer}.th-stp:hover:not(:disabled){color:var(--ac)}.th-stp:disabled{opacity:.3;cursor:default}',
-    '.th-stepper b{padding:1px 6px;color:var(--ac);font-weight:700;min-width:28px;text-align:center}',
-    '.th-ib{width:20px;height:20px;padding:0;border-radius:3px;border:1px solid var(--ls);background:rgba(0,0,0,.2);color:var(--t3);font-size:11px;line-height:18px;text-align:center;cursor:pointer}',
-    '.th-ib:hover:not(:disabled){border-color:var(--ac);color:var(--ac)}.th-ib:disabled{opacity:.2;cursor:default}.th-ib.th-del:hover{border-color:var(--rd);color:var(--rd)}',
-    '.th-pill{display:inline-block;flex:none;padding:2px 9px;border-radius:10px;font-size:12px;white-space:nowrap;background:rgba(255,255,255,.08);color:var(--t2);font-weight:400}',
-    '.th-p-ready{background:var(--ac);color:#2a1f10;font-weight:700}.th-p-urgent{background:rgba(229,115,115,.22);color:var(--rd)}.th-p-warn{background:rgba(255,167,38,.18);color:var(--or)}',
-    '.th-p-good{background:rgba(140,197,106,.18);color:var(--gr)}.th-p-dim{background:rgba(255,255,255,.05);color:var(--t4)}',
-    '.th-bar{display:inline-block;width:110px;height:6px;border-radius:3px;background:rgba(0,0,0,.4);overflow:hidden;flex:none}.th-bar i{display:block;height:100%;background:var(--gr)}',
-    '.th-bar.th-gold i{background:var(--ac)}.th-bar.th-red i{background:var(--rd)}.th-bar.th-orange i{background:var(--or)}.th-bar.th-grey i{background:var(--t4)}.th-bar.th-wide{width:100%;height:8px}',
-    '.th-tool{display:flex;align-items:center;gap:10px}.th-tool .th-inp{margin-left:auto;width:280px}',
-    '.th-grp{margin-bottom:14px}',
-    '.th-grp-h{display:flex;align-items:center;gap:10px;margin:0 2px 6px;font-size:13px;color:var(--t3)}.th-grp-h b{font-size:14px;letter-spacing:2px;text-transform:uppercase;color:#fff}',
-    '.th-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}',
-    '.th-row{position:relative;display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:3px;background:var(--cf);border:1px solid transparent;cursor:pointer;min-height:70px}',
-    '.th-row:hover{background:rgba(92,76,56,.7)}.th-row.th-sel-on{border-color:var(--ac);box-shadow:var(--glow)}',
-    '.th-row.th-e-gold::before,.th-row.th-e-red::before,.th-row.th-e-or::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:3px;border-radius:2px;background:var(--ac)}',
-    '.th-row.th-e-red::before{background:var(--rd)}.th-row.th-e-or::before{background:var(--or)}',
-    '.th-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}',
-    '.th-nm{font-size:15px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.th-nm small{font-size:12px;color:var(--t3);margin-left:8px}',
-    '.th-meta{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--t2);white-space:nowrap;overflow:hidden}.th-bt{min-width:0;overflow:hidden;text-overflow:ellipsis}',
-    '.th-odds{margin-left:auto;display:flex;gap:8px;flex:none}.th-odd{display:inline-flex;align-items:center;gap:3px;font-size:12px;color:var(--t2)}',
-    '.th-end{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:none}',
-    '.th-wh{font-size:13px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-    '.th-todo{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:3px;background:var(--cf);margin-bottom:6px;cursor:pointer}.th-todo:hover{background:rgba(92,76,56,.7)}',
-    '.th-todo .th-t{flex:1;min-width:0;font-size:15px;color:#fff}.th-todo .th-t small{display:block;font-size:12px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-    '.th-cnt{font-size:20px;font-weight:700;color:var(--ac);min-width:32px;text-align:right}.th-cnt.th-red{color:var(--rd)}.th-cnt.th-or{color:var(--or)}.th-cnt.th-dim{color:var(--t4)}',
-    '.th-cta{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--ls)}.th-cap{font-size:13px;color:var(--t3);text-align:center}',
-    '.th-subacts{display:flex;gap:8px}.th-subacts .th-btn{flex:1}',
-    '.th-det-hd{display:flex;align-items:center;gap:14px;margin:4px 0 12px}.th-det-hd .th-nm{font-size:22px;font-weight:700}',
-    '.th-kv{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px 12px;font-size:14px;margin-bottom:12px;align-items:center}.th-kv .th-k{color:var(--t3)}.th-kv b{font-weight:600;display:flex;gap:6px;align-items:center;flex-wrap:wrap}',
-    '.th-kv .th-chips{margin:0}',
-    '.th-orow{display:grid;grid-template-columns:22px minmax(0,1fr) 130px 44px;gap:8px;align-items:center;font-size:13px;padding:3px 0}.th-orow.th-nil{opacity:.55}',
-    '.th-num{text-align:right;font-variant-numeric:tabular-nums}.th-ispace{width:22px}',
-    '.th-nrow{display:flex;align-items:center;gap:10px;font-size:13px;padding:5px 8px;border-radius:3px}',
-    '.th-nrow.th-next{background:rgba(140,197,106,.13)}.th-nrow.th-out{opacity:.45}.th-nrow.th-link{cursor:pointer}.th-nrow.th-link:hover{background:rgba(255,200,58,.10)}',
-    '.th-ordn{width:16px;text-align:center;color:var(--t4);font-size:12px}',
-    '.th-pcard{padding:10px 12px;border-radius:3px;background:var(--cf);border:1px solid transparent;margin-bottom:6px;cursor:pointer}.th-pcard:hover{background:rgba(92,76,56,.7)}',
-    '.th-pcard.th-on{border-color:var(--ac);box-shadow:var(--glow)}.th-pcard .th-nm{font-size:16px;font-weight:700}',
-    '.th-ics{display:flex;gap:3px;margin-top:6px}',
-    '.th-trow{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 6px;border-bottom:1px solid var(--ls);font-size:13px;cursor:pointer}.th-trow:hover{background:rgba(255,255,255,.03)}',
-    '.th-hint{font-size:12px;color:var(--t3);line-height:1.45;padding:2px}',
-    '.th-edhd{display:flex;align-items:center;gap:10px;margin-bottom:10px}',
-    '.th-fb{display:flex;flex-direction:column;gap:4px;min-width:0;padding:8px;border-radius:3px;background:rgba(0,0,0,.18);border:1px solid var(--ls);margin-bottom:8px}',
-    '.th-it{display:grid;grid-template-columns:18px 30px minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 7px;border-radius:3px;background:var(--cf);border-left:2px solid transparent}',
-    '.th-it.th-short{border-left-color:var(--rd)}.th-it.th-go{border-left-color:var(--gr)}.th-it.th-bad{opacity:.6;border-left-color:var(--rd)}',
-    '.th-o{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,200,58,.18);color:var(--ac);font-weight:700;font-size:11px}.th-go .th-o{background:rgba(140,197,106,.3);color:var(--gr)}',
-    '.th-sinfo{min-width:0}.th-sinfo b{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-    '.th-sinfo small{display:block;font-size:11px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-    '.th-sctl{display:flex;align-items:center;gap:8px}.th-moves{display:flex;gap:3px}',
-    '.th-dash{padding:5px 8px;border:1px dashed var(--ln);border-radius:3px;color:var(--t3);font-size:12px}',
-    '.th-picker{display:flex;flex-direction:column;gap:3px;padding:6px;border-radius:3px;background:rgba(0,0,0,.35);border:1px solid rgba(255,200,58,.4);margin-bottom:8px}',
-    '.th-prow{display:flex;align-items:center;gap:8px;font-size:12px;padding:4px;border-radius:3px;cursor:pointer}.th-prow:hover{background:rgba(255,200,58,.12)}',
-    '.th-bait{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:3px;background:var(--cf);border:1px solid transparent;margin-bottom:4px;cursor:pointer;font-size:13px}',
-    '.th-bait:hover{background:rgba(92,76,56,.7)}.th-bait.th-off .th-grow{color:var(--t3)}.th-bait.th-sel-on{border-color:var(--ac)}',
-    '.th-q2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.th-q2 .th-btn{white-space:normal;text-align:center;font-size:12px;padding:6px 8px}',
-    '.th-pchips{display:flex;gap:6px;flex-wrap:wrap}.th-pchip{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:2px 8px 2px 2px;border-radius:3px;background:rgba(0,0,0,.2)}',
-    '.th-setrow{display:flex;align-items:center;gap:14px;padding:10px 14px;border-radius:3px;background:var(--cf);margin-bottom:6px}',
-    '.th-lbl{flex:1;min-width:0}.th-lbl b{display:block;font-size:14px;font-weight:600;color:#fff}.th-lbl small{display:block;font-size:12px;color:var(--t3);margin-top:2px}',
-    '.th-setrow.th-chiprow .th-lbl{flex:none}.th-setrow.th-chiprow .th-lbl b{white-space:nowrap}.th-setrow.th-chiprow .th-chips{flex:1;min-width:0;margin:0}',
-    '.th-icon{flex:none;display:flex;align-items:center;justify-content:center;border-radius:3px;background:rgba(0,0,0,.25);overflow:hidden;color:var(--t2);font-weight:600}',
-    '.th-icon img{width:100%;height:100%;object-fit:contain}',
-    '.th-i56{width:64px;height:64px;font-size:22px}.th-i44{width:46px;height:46px;font-size:16px}.th-i30{width:30px;height:30px;font-size:12px}.th-i22{width:22px;height:22px;font-size:11px}.th-i18{width:18px;height:18px;font-size:10px}',
-    '.th-none{padding:24px;color:var(--t3);font-size:14px;text-align:center}',
-    '.th-note{font-size:12px;color:var(--t3);padding:4px 2px 8px}',
-    '.th-banner{padding:8px 12px;margin:6px 0;border-radius:3px;border:1px solid rgba(255,167,38,.55);background:rgba(255,167,38,.10);color:#ffcc80;font-size:13px}',
-    '.th-lockmsg{padding:12px 16px;border-radius:3px;border:1px solid rgba(255,200,58,.6);background:rgba(255,200,58,.10);color:var(--ac);font-size:15px}',
-    '.th-grow{flex:1;min-width:0}.th-dim{color:var(--t3);font-size:12px}.th-red{color:var(--rd)}.th-green{color:var(--gr)}.th-or{color:var(--or)}'
+    '#th-root{z-index:2147483000}',
+    '.th-win{width:min(1400px,96vw);height:min(800px,92vh)}',
+    '.th-tabs{gap:4px;margin:0 6px 0 4px;border-radius:9px;overflow:hidden}',
+    '.th-tabs .ex-tab{min-width:104px;padding:0 14px}',
+    '.th-need b{color:#ffb02e}',
+    '.th-away{display:flex;flex:1}',
+    '.th-page{display:flex;flex:1;min-width:0;min-height:0}',
+    '.th-pic{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;color:#a9a196;font-weight:700}',
+    '.th-pic img{width:100%;height:100%;object-fit:contain}',
+    '.th-pic.none img{display:none}',
+    '.th-pic.none::after{content:attr(data-letter)}',
+    '.p18{width:18px;height:18px;font-size:11px}.p22{width:22px;height:22px;font-size:12px}.p32{width:32px;height:32px}.p46{width:46px;height:46px;font-size:20px}.p60{width:60px;height:60px;font-size:26px}',
+    '.th-pics{display:flex;flex:none;gap:4px}.th-pics:empty{display:none}',
+    '.ex-chip .th-pic{margin:-2px 6px -2px -4px;vertical-align:middle}',
+    '.th-wrap{display:flex;flex-wrap:wrap;gap:6px}',
+    '.th-pad{display:flex;flex-direction:column;flex:none;gap:8px;padding:10px 12px;border-top:1px solid #ffffff1c}',
+    '.th-pad .th-wrap>*{flex:1 1 auto}',
+    // Traps
+    '.th-left{width:300px}',
+    '.th-left .ex-chip{padding:0 10px}',
+    '.th-todo{min-height:52px;margin-bottom:4px;border:2px solid transparent}',
+    '.th-todo.on{border-color:#ffc933}',
+    '.th-todo small{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}',
+    '.th-todo>b{min-width:26px;font-size:18px;text-align:center}',
+    '.th-left .th-pad{margin:0 -4px -10px -12px}',
+    '.th-refill{display:flex;align-items:center;gap:8px}.th-refill span{flex:1;min-width:0}',
+    '.th-grp{margin-bottom:12px}',
+    '.th-grp .ex-h{margin-bottom:6px}',
+    '.th-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:8px}',
+    '.th-trap{display:flex;flex-direction:column;gap:7px}',
+    '.th-top{display:flex;align-items:center;gap:10px}',
+    '.th-top .ex-two{display:flex;flex-direction:column;gap:2px}',
+    '.th-in{display:flex!important;align-items:center;gap:5px;min-height:18px;color:#d9cfc0;font-size:12px}',
+    '.th-in>span:last-child,.th-low>span{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}',
+    '.th-pills{display:flex;flex-direction:column;align-items:flex-end;gap:3px}',
+    '.th-low{display:flex;align-items:center;gap:8px;min-height:18px;color:#a9a196;font-size:12px}',
+    '.th-low .ex-bar{width:44px;flex:none}',
+    '.th-low>span{flex:1;min-width:0}',
+    '.th-odds{display:flex;flex:none;gap:7px}',
+    '.th-odd{display:flex;align-items:center;gap:3px;color:#d9cfc0}',
+    '.th-right{width:372px}',
+    '.th-body{display:flex;flex-direction:column;gap:8px;padding:12px 8px 12px 12px}',
+    '.th-body>*{flex:none}',
+    '.th-body>.ex-h{margin-top:6px}',
+    '.th-body .ex-plate{width:68px;height:68px;display:flex;align-items:center;justify-content:center}',
+    '.th-body .ex-plate .th-pic{position:static}.th-body .ex-plate img{position:static;width:100%;height:100%}',
+    '.th-who{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}',
+    '.th-kv{display:flex;align-items:center;gap:8px;min-height:24px}',
+    '.th-kv>span:first-child{flex:1;min-width:0;color:#a9a196}',
+    '.th-kv>b{text-align:right}',
+    '.th-kv .ex-bar{width:70px;flex:none}',
+    '.th-chance{display:flex;align-items:center;gap:8px;min-height:24px}',
+    '.th-chance>span:nth-child(2){flex:1;min-width:0}',
+    '.th-chance .ex-bar{width:96px;flex:none}',
+    '.th-chance b{width:40px;text-align:right}',
+    '.th-chance.nil{color:#a9a196}.th-chance.nil .ex-bar i{background:#7f858d}',
+    '.th-order .ex-row{min-height:34px;margin-bottom:3px}',
+    '.th-order .ex-row>span:nth-child(3){flex:1;min-width:0}',
+    '.th-order .ex-row.out>*{opacity:.55}',
+    '.th-order .ex-row.next{background:#51442f}',
+    '.th-num{width:18px;flex:none;color:#a9a196;text-align:center}',
+    '.th-order small{color:#a9a196;font-size:12px;text-align:right}',
+    '.th-pad .ex-go{width:100%}',
+    // Bait
+    '.th-presets{width:290px}',
+    '.th-presets .ex-card{display:flex;flex-direction:column;gap:4px;margin-bottom:6px}',
+    '.th-presets .ex-row{min-height:36px;margin-bottom:3px}',
+    '.th-presets .ex-row small{color:#a9a196;font-size:12px;text-align:right}',
+    '.th-presets .ex-row>span:nth-child(2){flex:1;min-width:0}',
+    '.th-presets .ex-h{margin:4px 0 8px}.th-presets .ex-btn{margin-bottom:10px}',
+    '.th-edit{display:flex;flex-direction:column;gap:8px;padding-bottom:12px}.th-edit>*{flex:none}',
+    '.th-edit>.ex-h{margin-top:8px}',
+    '.th-named{display:flex;align-items:center;gap:8px;padding-right:8px}',
+    '.th-named .ex-in{flex:1;height:38px;font-size:16px;font-weight:700}',
+    '.th-stack{display:flex;flex-direction:column;gap:4px}',
+    '.th-stack:empty{display:none}',
+    '.th-stack .ex-row{border:2px solid transparent;min-height:48px}',
+    '.th-stack .ex-row.next{border-color:#4f8e43}.th-stack .ex-row.no{border-color:#8f4337}',
+    '.th-step .ex-two{min-width:128px}.th-step .ex-two small,.th-bait .ex-two b{white-space:normal}',
+    '.th-step .th-pics{flex:0 1 auto;min-width:0;height:18px;flex-wrap:wrap;justify-content:flex-end;overflow:hidden}',
+    '.th-move{padding:0;width:28px}',
+    '.th-stack.th-thin .ex-row{min-height:38px}',
+    '.th-setrow{display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 10px;border-radius:8px;background:#211b16}',
+    '.th-setrow .th-lbl{flex:1;min-width:0}',
+    '.th-setrow .th-lbl b,.th-setrow .th-lbl small{display:block}',
+    '.th-setrow .th-lbl small{color:#a9a196;font-size:12px}.th-setrow .th-lbl small:empty{display:none}',
+    '.th-setrow.th-chiprow .th-lbl{flex:none}',
+    '.th-setrow.th-chiprow .th-lbl b{white-space:nowrap}',
+    '.th-setrow.th-chiprow .ex-chips{flex:1;min-width:0;justify-content:flex-end}',
+    '.th-setrow .ex-chips{padding:0}',
+    '.th-col{flex-direction:column}',
+    '.th-allow{display:flex;flex-direction:column;flex:1;gap:8px;min-height:0;padding:10px 4px 0 12px}',
+    '.th-allow .ex-scroll .ex-row{min-height:44px;margin-bottom:4px}',
+    '.th-allow .ex-chip{height:26px;padding:0 10px;font-size:12px}',
+    '.th-allow .th-pad{margin:0 -4px 0 -12px}',
+    '.th-bait .ex-btn{min-width:78px;color:#74d162}.th-bait.off .ex-btn{color:#ff8a78}',
+    '.th-bait.off .ex-two,.th-bait.off .th-pic{opacity:.6}',
+    // Settings
+    '.th-set{display:flex;flex-direction:column;gap:8px;width:100%;max-width:900px;margin:0 auto;padding-bottom:12px}',
+    '.th-set>*{flex:none}.th-set>.ex-h{margin-top:10px}',
+    '.th-key{padding:4px 10px;border-radius:7px;background:#40372d;font-weight:700;white-space:nowrap}',
+    '.th-foot b{padding:1px 7px;border-radius:5px;background:#40372d;color:#f4efe6}'
   ].join('\n');
 
   function build() {
     if (ui && document.body.contains(ui.root)) return;
 
-    addStyle();
-
-    var root = el('div');
-    var win = el('div', 'th-win');
-    var head = el('div', 'th-whd');
-    var title = el('div', 'th-ttl', 'Trap Hub');
-    var sum = el('small');
-    var tabs = el('div', 'th-tabs');
-    var body = el('div', 'th-wbody');
-    var foot = el('div', 'th-wfoot');
-    var status = el('div', 'th-status');
-    var keys = el('div');
-    var esc = el('div');
+    var root = el('div', 'ex-ui ex-mask');
 
     root.id = 'th-root';
-    title.appendChild(sum);
-    put(head, put(el('div', 'th-logo'), cage(document)), title, tabs, plainButton('th-x', '\u00d7', 'close', null, true));
-    put(foot, status, keys, esc);
-    put(win, head, body, foot);
-    root.appendChild(win);
+    root.style.display = 'none';
+    ui = {
+      root: root, win: el('div', 'ex-win th-win unity-interactive'), sub: el('div', 'ex-sub'), need: el('div', 'ex-fig th-need'),
+      tabs: el('div', 'ex-tabs th-tabs'), body: el('div', 'ex-cols'), status: el('div', 'ex-say'), checkKey: el('b'), checkSay: el('span'),
+      openKey: el('b'), openSay: el('span'), words: [], seenWords: null, pages: {}, cards: {}
+    };
+    ui.needSay = el('span');
+    ui.away = put(el('div', 'th-away'), ui.awaySay = el('div', 'ex-note'));
+    put(ui.need, ui.needSay);
+
+    put(ui.win,
+      put(el('div', 'ex-head'), put(el('div', 'ex-logo'), svg(CAGE_PATH)), put(el('div'), el('div', 'ex-title', 'Trap Hub'), ui.sub), el('div', 'ex-gap'), ui.need, ui.tabs, act(el('button', 'ex-x', 'X'), 'close')),
+      ui.body,
+      put(el('div', 'ex-foot th-foot'), ui.status, ui.checkKey, ui.checkSay, ui.openKey, ui.openSay, word(el('span'), 'escClose')));
+    root.appendChild(ui.win);
     document.body.appendChild(root);
 
     root.addEventListener('click', onClick);
@@ -404,28 +454,18 @@
     root.addEventListener('keydown', onKey);
     // Clicks inside the window must not reach the game pages underneath; the mask itself closes nothing on purpose.
     root.addEventListener('mousedown', function (e) { e.stopPropagation(); });
-    // A broken icon path swaps to the first-letter placeholder; error events do not bubble, so capture them.
-    root.addEventListener('error', function (e) {
-      var img = e.target;
+    // Error events do not bubble, so they are caught on the way down.
+    root.addEventListener('error', onBrokenPicture, true);
 
-      if (img && img.tagName === 'IMG' && img.parentNode) img.parentNode.textContent = img.getAttribute('data-letter') || '?';
-    }, true);
-
-    ui = { root: root, win: win, sum: sum, tabs: tabs, body: body, status: status, keys: keys, esc: esc };
-    sizeWindow();
+    if (etk) dressWindow();
   }
 
-  // Drawn at the player's UI size (Exiled's Toolkit), once per window root. The full-screen mask always fills the
-  // screen, so the window on it is what must fit. A window drawn before the Toolkit's page API is there is handed
-  // over when the API arrives.
-  function sizeWindow() {
-    if (etk) etk.size(ui.root, { mod: UI_SIZE_NAME, fit: ui.win });
-  }
-
-  // One copy, which outlives a lost window root. A window drawn before the Toolkit's page API is there gets it when
-  // the API arrives.
-  function addStyle() {
-    if (etk) etk.addStyle(document, 'th-style', CSS);
+  // Drawn at the player's UI size, once per window. The full-screen mask always fills the screen, so the window on it
+  // is what must fit. A window made before the Toolkit's page API is there is dressed when the API arrives.
+  function dressWindow() {
+    look().dress(document);
+    etk.addStyle(document, 'th-style', CSS);
+    etk.size(ui.root, { mod: UI_SIZE_NAME, fit: ui.win });
   }
 
   function onClick(e) {
@@ -448,6 +488,8 @@
       return;
     }
 
+    var wasArmed = state.armed !== '';
+
     state.armed = '';
 
     if (LOCAL[action]) {
@@ -456,9 +498,12 @@
       return;
     }
 
-    // Opening or shutting the window gets no status line back, so it must not hold the buttons busy.
-    if (action === 'close' || action === 'toggle') {
-      send(action);
+    if (wasArmed) render();
+
+    // Opening or shutting the window gets no status line back, and neither does the refill switch, so they must not
+    // hold the buttons busy.
+    if (action === 'close' || action === 'toggle' || action === 'checkrebait') {
+      send(args ? action + '|' + args : action);
 
       return;
     }
@@ -472,21 +517,19 @@
     sendAction(args ? action + '|' + args : action);
   }
 
-  // Text boxes: typing pauses the game's keys, and the window is not redrawn under the cursor.
+  // Text boxes: typing pauses the game's keys.
   function onFocus(e) {
     if (!isTextBox(e.target)) return;
 
-    state.isTyping = true;
+    state.typing = e.target;
     send('focus|1');
   }
 
   function onBlur(e) {
     if (!isTextBox(e.target)) return;
 
-    state.isTyping = false;
+    state.typing = null;
     send('focus|0');
-
-    if (state.isStale) render();
   }
 
   function onKey(e) {
@@ -498,16 +541,17 @@
 
     if (field === 'name' && state.draft) {
       state.draft.name = e.target.value;
-      markDirty();
+      drawDirty();
     } else if (field === 'search') {
       state.search = e.target.value;
-      fillBaitList();
+      state.baitRows = BAIT_STEP;
+      drawBaitList();
     } else if (field === 'addsearch') {
       state.addSearch = e.target.value;
-      fillAddList();
+      drawAddList();
     } else if (field === 'trapsearch') {
       state.trapSearch = e.target.value;
-      fillTrapList();
+      showTraps(state.show);
     }
   }
 
@@ -524,16 +568,18 @@
     ((data && data.types) || []).forEach(function (t) { cat.types[t.id] = t; cat.typeList.push(t); });
     ((data && data.baits) || []).forEach(function (b) { cat.baits[b.id] = b; cat.baitList.push(b); });
     ((data && data.prey) || []).forEach(function (p) { cat.prey[p.id] = p; });
+    // In name order once, so no list of baits has to be sorted again.
+    cat.baitList.sort(byName);
+    cat.baitList.forEach(function (b) { b.low = b.name.toLowerCase(); });
 
     if (state.isOpen) render();
   }
 
   function useData(data) {
     state.data = data || state.data;
-    allowedSet = {};
+    allowedSet = new Set(state.data.allowed || []);
     presetUses = {};
 
-    (state.data.allowed || []).forEach(function (id) { allowedSet[id] = true; });
     presets().forEach(function (p) {
       p.steps.forEach(function (s, i) { (presetUses[s.item] = presetUses[s.item] || []).push({ preset: p, step: i + 1, keep: s.keep }); });
     });
@@ -553,7 +599,7 @@
 
   function owned(itemId) { return (state.data.owned || {})[itemId] || 0; }
 
-  function isAllowed(itemId) { return !!allowedSet[itemId]; }
+  function isAllowed(itemId) { return allowedSet.has(itemId); }
 
   function traps() { return state.data.traps || []; }
 
@@ -604,103 +650,72 @@
 
   // ---------- frame ----------
 
+  // Every part writes only what changed, so a refresh never loses the cursor, a scroll position or a half-typed word.
   function render() {
     if (!ui || !state.isOpen) return;
 
-    // Typing into a box must not lose the cursor to a refresh; the refresh shows when the box loses focus.
-    if (state.isTyping) {
-      state.isStale = true;
+    if (ui.seenWords !== words()) {
+      ui.seenWords = words();
+      drawWords();
+    }
+
+    var name = state.tab === 'settings' ? 'settings' : !state.data.ready ? 'away' : state.tab;
+
+    drawHead();
+    drawTabs();
+    drawKeys();
+
+    if (name === 'away') {
+      write(ui.awaySay, state.data.note);
+      swap(ui.body, ui.away);
 
       return;
     }
 
-    state.isStale = false;
+    if (!ui.pages[name]) {
+      ui.pages[name] = PAGES[name].build();
+      drawWords();
+    }
 
-    var scrolls = keepScrolls();
-
-    ui.rows = null;
-    ui.side = null;
-    ui.trapList = null;
-    ui.baitList = null;
-    ui.baitRows = null;
-    ui.addList = null;
-    renderHead();
-    renderTabs();
-    ui.body.textContent = '';
-
-    if (state.tab === 'settings') renderSettings();
-    else if (!state.data.ready) ui.body.appendChild(lockMessage(state.data.note));
-    else if (state.tab === 'bait') renderBait();
-    else renderTraps();
-
-    restoreScrolls(scrolls);
-    renderKeys();
+    swap(ui.body, ui.pages[name]);
+    PAGES[name].draw();
   }
 
-  function keepScrolls() {
-    var kept = {};
+  function drawHead() {
+    var isReady = !!state.data.ready;
+    var need = isReady ? traps().filter(needsYou).length : 0;
 
-    ui.body.querySelectorAll('[data-scroll]').forEach(function (node) { kept[node.getAttribute('data-scroll')] = node.scrollTop; });
-
-    return kept;
+    write(ui.sub, isReady ? sayN('nTraps', traps().length) : '');
+    look().show(ui.need, need > 0);
+    write(ui.needSay, sayN('sumNeed', need));
   }
 
-  function restoreScrolls(kept) {
-    ui.body.querySelectorAll('[data-scroll]').forEach(function (node) {
-      var top = kept[node.getAttribute('data-scroll')];
+  function drawTabs() {
+    look().list(ui.tabs, TABS, function (tab) { return tab; }, function (tab) {
+      var node = act(el('button'), 'tab', tab);
 
-      if (top) node.scrollTop = top;
-    });
-  }
+      node.thSay = node.appendChild(el('span'));
+      node.thCount = node.appendChild(el('b', 'bad'));
 
-  function scroller(key, className) {
-    var node = el('div', 'th-scroll' + (className ? ' ' + className : ''));
-    node.setAttribute('data-scroll', key);
-
-    return node;
-  }
-
-  function lockMessage(content) {
-    var box = el('div', 'th-main');
-    box.appendChild(el('div', 'th-lockmsg', content || ''));
-
-    return box;
-  }
-
-  function renderHead() {
-    ui.sum.textContent = '';
-
-    if (!state.data.ready) return;
-
-    var need = traps().filter(needsYou).length;
-
-    ui.sum.appendChild(text(sayN('nTraps', traps().length)));
-
-    if (need) put(ui.sum, text(' \u00b7 '), sayCount('sumNeed', need));
-  }
-
-  function renderTabs() {
-    ui.tabs.textContent = '';
-
-    TABS.forEach(function (tab) {
-      var node = act(el('button', 'th-tab' + (state.tab === tab ? ' th-on' : ''), say(TAB_WORD[tab])), 'tab', tab);
-
-      if (tab === 'traps' && state.badge > 0) node.appendChild(el('span', 'th-n', String(state.badge)));
-
-      ui.tabs.appendChild(node);
+      return node;
+    }, function (node, tab) {
+      look().cls(node, 'ex-tab' + (state.tab === tab ? ' on' : ''));
+      write(node.thSay, say(TAB_WORD[tab]));
+      write(node.thCount, tab === 'traps' && state.badge > 0 ? state.badge : '');
     });
   }
 
   // The footer names both keys: Check traps on its own, and the one for this window.
-  function renderKeys() {
-    var checkKey = state.data.checkKey || '';
+  function drawKeys() {
+    drawKey(ui.checkKey, ui.checkSay, state.data.checkKey, 'keyCheck');
+    drawKey(ui.openKey, ui.openSay, state.key, 'footWindow');
+  }
 
-    ui.keys.textContent = '';
-
-    if (checkKey) put(ui.keys, el('span', 'th-kbd', checkKey), text(say('keyCheck')), state.key ? text(' \u00b7 ') : null);
-    if (state.key) put(ui.keys, el('span', 'th-kbd', state.key), text(say('footWindow')));
-
-    ui.esc.textContent = say('escClose');
+  function drawKey(key, label, name, does) {
+    look().show(key, !!name);
+    look().show(label, !!name);
+    write(key, name);
+    write(label, say(does));
   }
 
   function pickTab(tab) {
@@ -712,21 +727,120 @@
 
   // ---------- Traps tab ----------
 
-  function renderTraps() {
-    var main = el('div', 'th-main');
-    var search = el('input', 'th-inp');
+  function buildTraps() {
+    var left = el('div', 'ex-side th-left');
+    var main = el('div', 'ex-main');
+    var right = el('div', 'ex-det th-right');
 
-    search.setAttribute('data-field', 'trapsearch');
-    search.setAttribute('placeholder', say('findTrap'));
-    search.value = state.trapSearch;
-    ui.trapList = scroller('traps', 'th-grow');
-    ui.side = el('div', 'th-side');
-    put(main, put(el('div', 'th-tool'), segment(SHOWS.map(function (s) {
-      return [s[0], say(s[1]), traps().filter(function (t) { return shows(t, s[0]); }).length];
-    }), state.show, 'show'), search), ui.trapList);
-    fillTrapList();
-    fillSide();
-    put(ui.body, main, ui.side);
+    ui.shows = el('div', 'ex-chips');
+    ui.todos = el('div', 'ex-scroll');
+    ui.fine = el('div', 'ex-note');
+    ui.roll = put(el('div', 'th-kv'), word(el('span'), 'rollHead'), ui.rollSay = el('b'));
+    ui.checkAll = act(el('button', 'ex-go'), 'checkall');
+    ui.checkNote = el('div', 'ex-soft');
+    ui.checkFloor = act(el('button', 'ex-btn'), 'checkfloor');
+    ui.takeOnly = act(el('button', 'ex-btn'), 'takeall');
+    ui.baitOnly = act(el('button', 'ex-btn'), 'rebaitall');
+    ui.refill = el('button', 'ex-sw');
+
+    // The buttons stay pressable with nothing to do: a press then says so.
+    put(left, ui.shows, ui.fine, ui.todos,
+      put(el('div', 'th-pad'), ui.roll, put(el('div', 'th-refill'), word(el('span'), 'hRefill'), ui.refill), ui.checkAll, ui.checkNote,
+        put(el('div', 'th-wrap'), ui.checkFloor, ui.takeOnly, ui.baitOnly)));
+
+    ui.trapNote = el('div', 'ex-note');
+    ui.trapList = el('div', 'ex-scroll');
+    put(main, searchBox('trapsearch', 'findTrap'), ui.trapNote, ui.trapList);
+    ui.trapSearch = main.querySelector('input');
+    ui.moreTraps = look().grow(ui.trapList, function () {
+      if (!state.isOpen || state.trapRows >= ui.trapCount) return;
+
+      state.trapRows += TRAP_STEP;
+      drawTrapList();
+    });
+
+    ui.detail = buildDetail(right);
+
+    return put(el('div', 'th-page'), left, main, right);
+  }
+
+  function drawTraps() {
+    var all = traps();
+    var counts = state.data.counts || {};
+    var takeCount = counts.take || 0;
+    var baitCount = counts.rebait || 0;
+    var floorJobs = 0;
+    var soonest = 0;
+    var needs = 0;
+    var buckets = { collect: [], bait: [], nobait: [], worn: [], halted: [] };
+
+    all.forEach(function (t) {
+      if (needsYou(t)) needs++;
+      if (t.roll && (!soonest || t.roll < soonest)) soonest = t.roll;
+
+      TODOS.forEach(function (todo) {
+        if (!shows(t, todo[0])) return;
+
+        buckets[todo[0]].push(t);
+
+        if (t.floor === state.data.floor && (todo[0] === 'collect' || todo[0] === 'bait')) floorJobs++;
+      });
+    });
+
+    // A line that is done leaves the list, and its filter goes with it.
+    if (buckets[state.show] && !buckets[state.show].length) state.show = needs ? 'needs' : 'all';
+
+    drawChoices(ui.shows, 'show', SHOWS.map(function (s) {
+      return { args: s[0], label: say(s[1]), count: s[0] === 'needs' ? needs : s[0] === 'armed' ? all.length - needs : all.length, isOn: state.show === s[0] };
+    }));
+    look().show(ui.fine, !needs && all.length > 0);
+    write(ui.fine, say('allFine'));
+    look().show(ui.todos, needs > 0);
+    look().list(ui.todos, TODOS.filter(function (todo) { return buckets[todo[0]].length; }), function (todo) { return todo[0]; }, makeTodo, function (row, todo) {
+      drawTodo(row, todo, buckets[todo[0]]);
+    });
+    look().show(ui.roll, soonest > 0);
+    write(ui.rollSay, soonest ? rollWords(soonest) : '');
+    drawRefill(ui.refill);
+    write(ui.checkAll, say('checkAll', takeCount + baitCount));
+    write(ui.checkNote, say('checkNote', takeCount, baitCount));
+    write(ui.checkFloor, say('checkFloor', floorJobs));
+    write(ui.takeOnly, say('takeOnly', takeCount));
+    write(ui.baitOnly, say('baitOnly', baitCount));
+    look().off(ui.checkAll, !(takeCount + baitCount));
+    look().off(ui.checkFloor, !floorJobs);
+    look().off(ui.takeOnly, !takeCount);
+    look().off(ui.baitOnly, !baitCount);
+    drawTrapList();
+    drawDetail();
+  }
+
+  function makeTodo(todo) {
+    var row = act(el('div'), 'show', todo[0]);
+    var bits = row.thBits = { count: el('b', todo[2]), title: el('b'), sub: el('small'), pics: el('span', 'th-pics') };
+
+    return put(row, bits.count, put(el('div', 'ex-two'), bits.title, bits.sub), bits.pics);
+  }
+
+  function drawTodo(row, todo, list) {
+    var bits = row.thBits;
+    var isCatch = todo[0] === 'collect';
+    var items = todo[0] === 'bait' ? list.map(function (t) { return baitOf(t.next); }) : isCatch ? list.filter(function (t) { return t.prey; }).map(function (t) { return preyOf(t.prey); }) : [];
+    var sub = todo[0] === 'nobait' ? say('tNoBaitLeftSub')
+      : isCatch ? names(items.map(function (p) { return p.name; }))
+      : names(list.map(function (t) { return say('clause', typeOf(t.type).name, t.room || '?'); }));
+
+    look().cls(row, 'ex-row act th-todo' + (state.show === todo[0] ? ' on' : ''));
+    write(bits.count, list.length);
+    write(bits.title, say(todo[1]));
+    write(bits.sub, sub);
+    drawPics(bits.pics, distinct(items).slice(0, MAX_NAMES), 'p22');
+  }
+
+  function distinct(items) {
+    var seen = {};
+
+    return items.filter(function (item) { return seen[item.id] ? false : seen[item.id] = true; });
   }
 
   function shows(trap, show) {
@@ -735,419 +849,462 @@
         return needsYou(trap);
       case 'armed':
         return !needsYou(trap);
+      case 'collect':
+        return isToCollect(trap);
+      case 'bait':
+        return isToBait(trap);
+      case 'nobait':
+        return !!trap.canBait && !trap.next;
+      case 'worn':
+        return !!trap.worn;
+      case 'halted':
+        return trap.state === 'halted';
       default:
         return true;
     }
+  }
+
+  // A press on a filter that is on already turns it off.
+  function toggleShow(show) {
+    showTraps(state.show === show ? 'all' : show);
+  }
+
+  function showTraps(show) {
+    state.show = show;
+    state.trapRows = TRAP_STEP;
+
+    if (ui.trapList) ui.trapList.scrollTop = 0;
+
+    render();
+  }
+
+  function rollWords(hours) {
+    return hours <= 1 ? say('rollSoon') : sayN('rollIn', hours);
   }
 
   function roomKey(trap) {
     return trap.floor + '|' + trap.room;
   }
 
-  function matchesSearch(trap) {
-    var query = state.trapSearch.trim().toLowerCase();
-
+  function matchesSearch(trap, query) {
     if (!query) return true;
 
-    var words = [typeOf(trap.type).name, trap.room || ''];
+    var found = [typeOf(trap.type).name, trap.room || ''];
 
-    if (trap.prey) words.push(preyOf(trap.prey).name);
+    if (trap.prey) found.push(preyOf(trap.prey).name);
+    if (trap.bait) found.push(baitOf(trap.bait).name);
 
-    (trap.odds || []).forEach(function (o) { words.push(preyOf(o.prey).name); });
+    (trap.odds || []).forEach(function (o) { found.push(preyOf(o.prey).name); });
 
-    return words.some(function (w) { return String(w).toLowerCase().indexOf(query) >= 0; });
+    return found.some(function (w) { return String(w).toLowerCase().indexOf(query) >= 0; });
   }
 
-  // Rooms keep the order the plugin sends (floor, then room), so they read as the house does; inside a room the
-  // traps that need the player come first.
-  function fillTrapList() {
-    var well = ui.trapList;
-
-    if (!well) return;
-
-    var shown = traps().filter(function (t) { return shows(t, state.show) && matchesSearch(t); });
+  // Rooms keep the order the plugin sends (floor, then room), so they read as the house does. Inside a room the traps
+  // that need the player come first.
+  function trapGroups() {
+    var query = state.trapSearch.trim().toLowerCase();
+    var byKey = {};
     var groups = [];
 
-    well.textContent = '';
-    ui.rows = {};
+    ui.trapCount = 0;
+    traps().forEach(function (trap, i) {
+      if (!shows(trap, state.show) || !matchesSearch(trap, query)) return;
 
-    if (!traps().length) {
-      well.appendChild(el('div', 'th-none', say('empty')));
-
-      return;
-    }
-
-    if (!shown.length) {
-      well.appendChild(el('div', 'th-none', state.show === 'needs' && !state.trapSearch.trim() ? say('allFine') : say('noMatch')));
-
-      return;
-    }
-
-    shown.slice(0, MAX_ROWS).forEach(function (trap) {
       var key = roomKey(trap);
-      var group = find(groups, function (g) { return g.key === key; });
+      var group = byKey[key];
 
-      if (!group) groups.push(group = { key: key, first: trap, traps: [] });
+      if (!group) groups.push(group = byKey[key] = { key: key, first: trap, traps: [] });
 
-      group.traps.push(trap);
+      group.traps.push({ id: trap.id, trap: trap, rank: needRank(trap), i: i });
+      ui.trapCount++;
     });
+    groups.forEach(function (group) { group.traps.sort(function (a, b) { return a.rank - b.rank || a.i - b.i; }); });
+
+    return groups;
+  }
+
+  function drawTrapList() {
+    var groups = trapGroups();
+    var left = state.trapRows;
+    var shown = [];
 
     groups.forEach(function (group) {
-      var grid = el('div', 'th-grid2');
+      if (left <= 0) return;
 
-      sorted(group.traps).forEach(function (trap) { grid.appendChild(trapRow(trap)); });
-      well.appendChild(put(el('div', 'th-grp'), groupHead(group), grid));
+      shown.push({ key: group.key, first: group.first, count: group.traps.length, traps: group.traps.slice(0, left) });
+      left -= group.traps.length;
     });
 
-    if (shown.length > MAX_ROWS) well.appendChild(el('div', 'th-note', say('more', shown.length - MAX_ROWS)));
+    ui.firstShown = groups.length ? groups[0].traps[0].id : '';
+    ui.picked = pickedId();
+    ui.cards = {};
+    fill(ui.trapSearch, state.trapSearch);
+    look().show(ui.trapNote, !ui.trapCount);
+    write(ui.trapNote, ui.trapCount ? '' : say(!traps().length ? 'empty' : state.show === 'needs' && !state.trapSearch.trim() ? 'allFine' : 'noMatch'));
+    look().show(ui.trapList, ui.trapCount > 0);
+    look().list(ui.trapList, shown, function (group) { return group.key; }, makeGroup, drawGroup);
+
+    if (state.trapRows < ui.trapCount) ui.moreTraps.again();
   }
 
-  function groupHead(group) {
-    var trap = group.first;
+  function makeGroup() {
+    var node = el('div', 'th-grp');
+    var bits = node.thBits = { room: el('b'), floor: el('em'), here: el('span', 'ex-pill warn'), grid: el('div', 'th-grid') };
 
-    return put(el('div', 'th-grp-h'), el('b', '', trap.room || '?'), el('span', '', say('floor', trap.floor) + ' \u00b7 ' + sayN('nTraps', group.traps.length)),
-      trap.floor === state.data.floor ? tag(say('here'), 'th-p-warn th-here') : null);
+    return put(node, put(el('div', 'ex-h'), bits.room, bits.floor, bits.here), bits.grid);
   }
 
-  function sorted(list) {
-    var keyed = list.map(function (trap, i) { return { trap: trap, i: i }; });
+  function drawGroup(node, group) {
+    var bits = node.thBits;
+    var isHere = group.first.floor === state.data.floor;
 
-    keyed.sort(function (a, b) { return needRank(a.trap) - needRank(b.trap) || a.i - b.i; });
-
-    return keyed.map(function (k) { return k.trap; });
+    write(bits.room, group.first.room || '?');
+    write(bits.floor, say('floor', group.first.floor) + ' \u00b7 ' + sayN('nTraps', group.count));
+    look().show(bits.here, isHere);
+    write(bits.here, isHere ? say('here') : '');
+    look().list(bits.grid, group.traps, idOf, makeCard, function (card, row) { drawCard(card, row.trap); });
   }
 
-  function edgeClass(trap) {
-    if (trap.state === 'prey') return ' th-e-gold';
-    if (trap.state === 'nobait') return ' th-e-red';
-    if (trap.worn || trap.state === 'halted') return ' th-e-or';
+  function makeCard() {
+    var card = el('div');
+    var bits = card.thBits = {
+      type: pic('p46'), name: el('b'), item: pic('p18'), says: el('span'), state: el('span'), worn: el('span'), queued: el('span'),
+      bar: put(el('div'), el('i')), wear: el('span'), odds: el('div', 'th-odds')
+    };
 
-    return '';
+    return put(card,
+      put(el('div', 'th-top'), bits.type, put(el('div', 'ex-two'), bits.name, put(el('div', 'th-in'), bits.item, bits.says)), put(el('div', 'th-pills'), bits.state, bits.queued)),
+      put(el('div', 'th-low'), bits.bar, bits.wear, bits.odds));
   }
 
-  function statePill(trap) {
-    if (trap.state === 'prey') return tag(trap.prey ? preyOf(trap.prey).name : say('stPrey'), 'th-p-ready');
-    if (trap.state === 'nobait') return tag(say('stNoBait'), 'th-p-urgent');
-    if (trap.state === 'halted') return tag(say('stHalted'), 'th-p-dim');
+  // A card is drawn from its trap and the names it uses, so one whose trap did not change is left alone.
+  function drawCard(card, trap) {
+    var key = JSON.stringify(trap) + lookSeq();
 
-    return tag(say('stArmed'), 'th-p-good');
-  }
+    ui.cards[trap.id] = card;
+    look().cls(card, 'ex-card act th-trap' + (trap.id === ui.picked ? ' on' : ''));
 
-  function trapRow(trap) {
+    if (card.thKey === key) return;
+
+    card.thKey = key;
+    act(card, 'pick', trap.id);
+
+    var bits = card.thBits;
     var type = typeOf(trap.type);
-    var row = act(el('div', 'th-row' + edgeClass(trap) + (trap.id === state.sel ? ' th-sel-on' : '')), 'pick', trap.id);
-    var name = put(el('div', 'th-nm'), text(type.name), el('small', '', trap.room || '?'));
-    var end = put(el('div', 'th-end'), statePill(trap), trap.worn ? tag(say('fBreaks'), 'th-p-warn') : null, trap.queued ? tag(say('queued'), 'th-p-good') : null);
+    var inside = insideOf(trap);
 
-    put(row, icon(type, 'th-i44'), put(el('div', 'th-mid'), name, put(baitLine(trap), topOdds(trap)), wearLine(trap)), end);
-    ui.rows[trap.id] = row;
+    drawPic(bits.type, type);
+    write(bits.name, type.name);
+    look().show(bits.item, !!inside.item);
 
-    return row;
+    if (inside.item) drawPic(bits.item, inside.item);
+
+    write(bits.says, inside.says);
+    look().cls(bits.says, inside.tone);
+    drawStatePill(bits.state, trap);
+    drawPill(bits.queued, trap.queued ? say('queued') : '', 'good');
+    drawWearBar(bits.bar, trap);
+    write(bits.wear, trap.catches == null ? trap.dur + ' / ' + trap.max : wearWords(trap));
+    look().cls(bits.wear, trap.worn ? 'ex-warn' : '');
+    look().list(bits.odds, trap.prey ? [] : (trap.odds || []).slice(0, trap.worn ? 1 : TOP_ODDS), function (o) { return o.prey; }, function () {
+      var node = el('span', 'th-odd');
+
+      node.thPic = node.appendChild(pic('p18'));
+      node.thSay = node.appendChild(el('span'));
+
+      return node;
+    }, function (node, o) {
+      drawPic(node.thPic, preyOf(o.prey));
+      write(node.thSay, o.pct + '%');
+    });
   }
 
   // What is in the trap, or what a re-bait would put there.
-  function baitLine(trap) {
-    var line = el('div', 'th-meta');
+  function insideOf(trap) {
+    if (trap.prey) return { item: preyOf(trap.prey), says: say('caught', preyOf(trap.prey).name), tone: 'ex-good' };
+    if (trap.bait) return { item: baitOf(trap.bait), says: baitOf(trap.bait).name, tone: '' };
+    if (trap.state === 'halted' || !trap.canBait) return { item: null, says: '', tone: '' };
+    if (!trap.next) return { item: null, says: say('nextNone'), tone: 'ex-bad' };
 
-    if (trap.prey) return put(line, el('span', 'th-bt th-green', say('caught', preyOf(trap.prey).name)));
+    return { item: baitOf(trap.next), says: say('nextShort', baitOf(trap.next).name), tone: 'ex-warn' };
+  }
 
-    if (trap.bait) {
-      var bait = baitOf(trap.bait);
+  function drawStatePill(node, trap) {
+    drawPill(node, say(STATE_WORD[trap.state] || 'stArmed'), STATE_TONE[trap.state] || '');
+  }
 
-      return put(line, icon(bait, 'th-i18'), el('span', 'th-bt', bait.name));
+  function wearWords(trap) {
+    return trap.worn ? say('breaks') : sayN('catches', trap.catches);
+  }
+
+  function drawWearBar(node, trap) {
+    look().cls(node, 'ex-bar' + (trap.worn ? ' bad' : trap.dur * 2 < trap.max ? ' warn' : ''));
+    look().bar(node, trap.max > 0 ? trap.dur / trap.max : 0);
+  }
+
+  // ----- The picked trap -----
+
+  // The trap the player clicked while it still stands, else the first one in the list.
+  function pickedId() {
+    return trapById(state.sel) ? state.sel : ui.firstShown || '';
+  }
+
+  function buildDetail(right) {
+    var d = {
+      scroll: el('div', 'ex-scroll'), icon: pic('p60'), name: el('div', 'ex-name'), room: el('div', 'ex-soft'), state: el('span'), queued: el('span'),
+      inPic: pic('p22'), inside: el('b'), nextRow: el('div', 'th-kv'), nextPic: pic('p22'), next: el('b'), own: el('span', 'ex-soft'),
+      rollRow: el('div', 'th-kv'), roll: el('b'), bar: put(el('div'), el('i')), wear: el('b'), dur: el('span', 'ex-soft'), store: el('div', 'ex-soft'),
+      odds: el('div'), oddsHead: heading('oddsNow'), presets: el('div', 'ex-chips'), noSave: el('div', 'ex-soft'),
+      orderHead: el('div', 'ex-h'), orderName: el('span'), order: el('div', 'th-order'), last: el('div', 'ex-soft'), toPreset: el('button', 'ex-btn'),
+      main: el('button', 'ex-go'), rebait: el('button', 'ex-btn'), dismantle: el('button')
+    };
+
+    word(d.noSave, 'noSaveYet');
+    word(d.last, 'lastResort');
+    word(d.toPreset, 'editPreset');
+    put(d.nextRow, word(el('span'), 'nextBait'), d.nextPic, d.next, d.own);
+    put(d.rollRow, word(el('span'), 'rollHead'), d.roll);
+    put(d.orderHead, d.orderName, el('span', 'ex-gap'), d.toPreset);
+    d.body = put(el('div', 'th-body'),
+      put(el('div', 'ex-dtop'), put(el('div', 'ex-plate'), d.icon), put(el('div', 'th-who'), d.name, d.room, put(el('div', 'th-wrap'), d.state, d.queued))),
+      put(el('div', 'th-kv'), word(el('span'), 'inTrap'), d.inPic, d.inside), d.nextRow, d.rollRow,
+      put(el('div', 'th-kv'), word(el('span'), 'wear'), d.bar, d.wear, d.dur), d.store,
+      d.oddsHead, d.odds, heading('preset'), d.presets, d.noSave, d.orderHead, d.order, d.last);
+    d.foot = put(el('div', 'th-pad'), d.main, put(el('div', 'th-wrap'), d.rebait, d.dismantle));
+    d.scroll.appendChild(d.body);
+    put(right, d.scroll, d.foot);
+    d.right = right;
+
+    return d;
+  }
+
+  function drawDetail() {
+    var trap = trapById(ui.picked);
+    var d = ui.detail;
+
+    look().show(d.right, !!trap);
+
+    if (!trap) return;
+
+    if (d.shownFor !== trap.id) {
+      d.shownFor = trap.id;
+      d.scroll.scrollTop = 0;
     }
 
-    if (trap.state === 'halted' || !trap.canBait) return line;
-    if (!trap.next) return put(line, el('span', 'th-bt th-red', say('nextNone')));
-
-    var next = baitOf(trap.next);
-
-    return put(line, icon(next, 'th-i18'), el('span', 'th-bt th-or', say('nextShort', next.name)));
-  }
-
-  function topOdds(trap) {
-    var odds = (trap.odds || []).slice(0, TOP_ODDS);
-
-    if (!odds.length || trap.prey) return null;
-
-    var box = el('span', 'th-odds');
-
-    odds.forEach(function (o) { box.appendChild(put(el('span', 'th-odd'), icon(preyOf(o.prey), 'th-i18'), text(o.pct + '%'))); });
-
-    return box;
-  }
-
-  function wearLine(trap) {
-    var words = trap.catches != null ? (trap.worn ? say('breaks') : sayN('catches', trap.catches)) : trap.dur + ' / ' + trap.max;
-
-    return put(el('div', 'th-meta'), durabilityBar(trap), el('span', trap.worn ? 'th-or' : 'th-dim', words));
-  }
-
-  function durabilityBar(trap, isWide) {
-    var track = el('span', 'th-bar' + (isWide ? ' th-wide' : '') + (trap.worn ? ' th-red' : trap.dur * 2 < trap.max ? ' th-orange' : ''));
-    var fill = el('i');
-
-    fill.style.width = percentOf(trap.dur, trap.max) + '%';
-    track.appendChild(fill);
-
-    return track;
-  }
-
-  function percentOf(part, whole) {
-    return whole > 0 ? Math.max(0, Math.min(100, Math.round(part * 100 / whole))) : 0;
-  }
-
-  // The right side: a picked trap's detail, else what needs the player and the Check traps button.
-  function fillSide() {
-    if (!ui.side) return;
-
-    var trap = trapById(state.sel);
-
-    ui.side.textContent = '';
-
-    if (trap) trapDetail(ui.side, trap);
-    else needsPanel(ui.side);
-  }
-
-  function todo(count, title, sub, icons, countClass) {
-    var ics = icons && icons.length ? el('span', 'th-ics') : null;
-
-    (icons || []).slice(0, MAX_NAMES).forEach(function (item) { ics.appendChild(icon(item, 'th-i22')); });
-
-    return put(act(el('div', 'th-todo'), 'show', 'needs'), el('span', 'th-cnt' + (countClass ? ' ' + countClass : ''), String(count)),
-      put(el('div', 'th-t'), text(title), sub ? el('small', '', sub) : null), ics);
-  }
-
-  function needsPanel(side) {
-    var c = state.data.counts || {};
-    var collect = traps().filter(isToCollect);
-    var bait = traps().filter(isToBait);
-    var noBait = traps().filter(function (t) { return t.canBait && !t.next; });
-    var worn = traps().filter(function (t) { return t.worn; });
-    var halted = traps().filter(function (t) { return t.state === 'halted'; });
-    var floor = traps().filter(function (t) { return t.floor === state.data.floor; });
-    var floorJobs = floor.filter(isToCollect).length + floor.filter(isToBait).length;
-    var takeCount = c.take || 0;
-    var baitCount = c.rebait || 0;
-    var scroll = scroller('side', 'th-grow');
-    var need = traps().filter(needsYou).length;
-    var preyIcons = collect.filter(function (t) { return t.prey; }).map(function (t) { return preyOf(t.prey); });
-
-    scroll.appendChild(section(say('needsYou'), el('span', 'th-r', sayN('nTraps', need))));
-
-    if (collect.length) scroll.appendChild(todo(collect.length, say('tCollect'), names(preyIcons.map(function (p) { return p.name; })), preyIcons));
-    if (bait.length) scroll.appendChild(todo(bait.length, say('tBait'), names(bait.map(function (t) { return roomTitle(t) + ': ' + baitOf(t.next).name; })), bait.map(function (t) { return baitOf(t.next); })));
-    if (noBait.length) scroll.appendChild(todo(noBait.length, say('tNoBaitLeft'), say('tNoBaitLeftSub'), null, 'th-red'));
-    if (worn.length) scroll.appendChild(todo(worn.length, say('tBreaks'), names(worn.map(function (t) { return say('clause', typeOf(t.type).name, t.room || '?'); })), null, 'th-or'));
-    if (halted.length) scroll.appendChild(todo(halted.length, say('stHalted'), names(halted.map(function (t) { return say('clause', typeOf(t.type).name, t.room || '?'); })), null, 'th-dim'));
-    if (!need) scroll.appendChild(el('div', 'th-none', say('allFine')));
-
-    // The buttons stay pressable with nothing to do: a press then says so.
-    put(side, scroll, put(el('div', 'th-cta'), button(say('checkAll', takeCount + baitCount), 'checkall', null, true, 'th-gold th-big'),
-      el('div', 'th-cap', say('checkNote', takeCount, baitCount)),
-      put(el('div', 'th-subacts'), button(say('checkFloor', floorJobs), 'checkfloor', null, true, 'th-sm'), button(say('takeOnly', takeCount), 'takeall', null, true, 'th-sm'),
-        button(say('baitOnly', baitCount), 'rebaitall', null, true, 'th-sm'))));
-  }
-
-  function trapDetail(side, trap) {
     var type = typeOf(trap.type);
-    var isArmed = state.armed === 'dismantle|' + trap.id;
-    var scroll = scroller('detail', 'th-grow');
-    var grid = el('div', 'th-kv');
-    var main = trap.canTake ? button(say('take'), 'take', trap.id, !trap.queued, 'th-gold th-big') : button(say('rebait'), 'rebait', trap.id, !!trap.canBait, 'th-gold th-big');
+    var inside = trap.prey ? preyOf(trap.prey) : trap.bait ? baitOf(trap.bait) : null;
+    var next = trap.canBait && trap.next ? baitOf(trap.next) : null;
+    var isSure = state.armed === 'dismantle|' + trap.id;
 
-    put(scroll, button('\u2039 ' + say('back'), 'back', null, true, 'th-ghost th-sm'),
-      put(el('div', 'th-det-hd'), icon(type, 'th-i56'), put(el('div', 'th-mid'), el('div', 'th-nm', type.name), el('div', 'th-wh', roomTitle(trap))), statePill(trap)));
+    drawPic(d.icon, type);
+    write(d.name, type.name);
+    write(d.room, roomTitle(trap));
+    drawStatePill(d.state, trap);
+    drawPill(d.queued, trap.queued ? say('queued') : '', 'good');
+    look().show(d.inPic, !!inside);
 
-    put(scroll, section(say('oddsNow'), el('span', 'th-r', trap.chance + '%')), oddsList(trap), section(say('thisTrap')));
-    kv(grid, say('inTrap'), inTrapLine(trap));
-    kv(grid, say('preset'), presetChips(trap));
+    if (inside) drawPic(d.inPic, inside);
 
-    if (trap.canBait) kv(grid, say('nextBait'), trap.next ? put(el('b'), icon(baitOf(trap.next), 'th-i22'), text(baitOf(trap.next).name), el('span', 'th-dim', say('own', owned(trap.next)))) : el('b', 'th-red', say('nextNone')));
+    write(d.inside, inside ? inside.name : say('none'));
+    look().cls(d.inside, trap.prey ? 'ex-good' : '');
+    look().show(d.nextRow, !!trap.canBait);
+    look().show(d.nextPic, !!next);
 
-    kv(grid, say('wear'), put(el('b'), durabilityBar(trap), el('span', trap.worn ? 'th-or' : 'th-dim', (trap.worn ? say('breaks') : trap.catches != null ? sayN('catches', trap.catches) : '') + ' (' + trap.dur + ' / ' + trap.max + ')')));
+    if (next) drawPic(d.nextPic, next);
 
-    scroll.appendChild(grid);
+    write(d.next, next ? next.name : say('nextNone'));
+    look().cls(d.next, next ? '' : 'ex-bad');
+    write(d.own, next ? say('own', owned(trap.next)) : '');
+    look().show(d.rollRow, !!trap.roll);
+    write(d.roll, trap.roll ? rollWords(trap.roll) : '');
+    drawWearBar(d.bar, trap);
+    write(d.wear, trap.catches == null ? '' : wearWords(trap));
+    look().cls(d.wear, trap.worn ? 'ex-warn' : '');
+    write(d.dur, trap.dur + ' / ' + trap.max);
+    look().show(d.store, !!trap.store);
+    write(d.store, trap.store ? say('store', trap.store) : '');
+    drawOdds(d, trap);
+    drawTrapPreset(d, trap);
 
-    if (trap.store) scroll.appendChild(el('div', 'th-note', say('store', trap.store)));
-
-    var preset = presetById(trap.preset);
-
-    if (preset) put(scroll, section(preset.name), stepRows(preset, trap));
-
-    put(side, scroll, put(el('div', 'th-cta'), main,
-      put(el('div', 'th-subacts'), trap.canTake ? button(say('rebait'), 'rebait', trap.id, !!trap.canBait, 'th-sm') : null,
-        button(isArmed ? say('confirm') : say('dismantle'), 'dismantle', trap.id, true, 'th-sm th-danger' + (isArmed ? ' th-armed' : '')))));
+    write(d.main, say(trap.canTake ? 'take' : 'rebait'));
+    look().off(d.main, trap.canTake ? !!trap.queued : !trap.canBait);
+    act(d.main, trap.canTake ? 'take' : 'rebait', trap.id);
+    offer(write(d.rebait, say('rebait')), !!trap.canTake, 'rebait', trap.id, !!trap.canBait);
+    write(d.dismantle, say(isSure ? 'confirm' : 'dismantle'));
+    look().cls(d.dismantle, 'ex-btn danger' + (isSure ? ' on' : ''));
+    act(d.dismantle, 'dismantle', trap.id);
   }
 
-  function inTrapLine(trap) {
-    if (trap.prey) return put(el('b'), icon(preyOf(trap.prey), 'th-i22'), el('span', 'th-green', preyOf(trap.prey).name), trap.queued ? tag(say('queued'), 'th-p-good') : null);
-    if (trap.bait) return put(el('b'), icon(baitOf(trap.bait), 'th-i22'), text(baitOf(trap.bait).name));
-
-    return el('b', 'th-dim', say('none'));
-  }
-
-  // The trap's preset: its type's default or one of its own.
-  function presetChips(trap) {
-    var box = el('div');
-    var chips = el('div', 'th-chips');
-    var fallback = defaultPresetFor(trap.type);
-
-    chips.appendChild(chip(say('typeDefault', fallback ? fallback.name : say('none')), 'assign', '|' + trap.id, !trap.own));
-    presets().forEach(function (p) { chips.appendChild(chip(p.name, 'assign', p.id + '|' + trap.id, trap.own && p.id === trap.preset)); });
-    box.appendChild(chips);
-
-    if (!state.data.saved) {
-      disableAll(chips, 'assign');
-      box.appendChild(el('div', 'th-dim', say('noSaveYet')));
-    }
-
-    return box;
-  }
-
-  function stepRows(preset, trap) {
-    var rows = el('div');
-    var accepts = typeOf(trap.type).accepts || [];
-    var lit = trap.bait || trap.next || 0;
-
-    preset.steps.forEach(function (step, i) {
-      var bait = baitOf(step.item);
-      var isTaken = accepts.indexOf(step.item) >= 0;
-      var isUsable = isAllowed(step.item) && isTaken && owned(step.item) > step.keep;
-      var row = el('div', 'th-nrow' + (step.item === lit ? ' th-next' : isUsable ? '' : ' th-out'));
-      var why = !isAllowed(step.item) ? el('span', 'th-red', say('notAllowed')) : !isTaken ? el('span', 'th-dim', say('notTaken')) : el('span', 'th-dim', say('own', owned(step.item)));
-
-      rows.appendChild(put(row, el('span', 'th-ordn', String(i + 1)), icon(bait, 'th-i22'), el('span', 'th-grow', bait.name),
-        step.keep ? el('span', 'th-dim', say('keepN', step.keep)) : null, why));
-    });
-
-    if (preset.lastResort) rows.appendChild(put(el('div', 'th-nrow'), el('span', 'th-ordn', '\u221e'), el('span', 'th-grow th-dim', say('lastResort'))));
-
-    rows.appendChild(put(act(el('div', 'th-nrow th-link'), 'presetgo', preset.id), el('span', 'th-ordn', '\u203a'), el('span', 'th-grow th-dim', say('tabPresets'))));
-
-    return rows;
-  }
-
-  // The chance of a catch at the next check, split by prey; the rest of the chance is shown as nothing.
-  function oddsList(trap) {
-    var odds = trap.odds || [];
-    var box = el('div');
+  // The chance of a catch, split by prey. What is left of it is shown as nothing.
+  function drawOdds(d, trap) {
     var listed = 0;
-
-    odds.forEach(function (o) {
+    var lines = (trap.odds || []).map(function (o) {
       var prey = preyOf(o.prey);
 
       listed += o.pct;
-      box.appendChild(oddsRow(icon(prey, 'th-i22'), prey.name + (prey.rare ? ' \u2605' : ''), o.pct, ''));
+
+      return { id: o.prey, item: prey, name: prey.name + (prey.rare ? ' \u2605' : ''), pct: o.pct };
     });
 
-    if (trap.chance - listed > 0) box.appendChild(oddsRow(null, say('otherPrey'), trap.chance - listed, ''));
+    if (trap.chance - listed > 0) lines.push({ id: 'other', name: say('otherPrey'), pct: trap.chance - listed });
 
-    box.appendChild(oddsRow(null, say('nothing'), Math.max(0, 100 - trap.chance), ' th-nil'));
+    lines.push({ id: 'nil', name: say('nothing'), pct: Math.max(0, 100 - trap.chance) });
+    write(d.oddsHead.thCount, trap.chance + '%');
+    look().list(d.odds, lines, idOf, function (line) {
+      var node = el('div', 'th-chance' + (line.id === 'nil' ? ' nil' : ''));
 
-    return box;
+      node.thBits = { pic: pic('p22'), name: el('span'), bar: put(el('div', 'ex-bar'), el('i')), pct: el('b') };
+
+      return put(node, node.thBits.pic, node.thBits.name, node.thBits.bar, node.thBits.pct);
+    }, function (node, line) {
+      drawPic(node.thBits.pic, line.item);
+      write(node.thBits.name, line.name);
+      look().bar(node.thBits.bar, line.pct / 100);
+      write(node.thBits.pct, line.pct + '%');
+    });
   }
 
-  function oddsRow(iconNode, name, pct, extraClass) {
-    var track = el('span', 'th-bar th-wide' + (extraClass ? ' th-grey' : ' th-gold'));
-    var fill = el('i');
+  // The trap's preset: its type's default or one of its own, and the bait it goes through.
+  function drawTrapPreset(d, trap) {
+    var fallback = defaultPresetFor(trap.type);
+    var preset = presetById(trap.preset);
+    var accepts = typeOf(trap.type).accepts || [];
+    var lit = trap.bait || trap.next || 0;
 
-    fill.style.width = Math.max(0, Math.min(100, pct)) + '%';
-    track.appendChild(fill);
+    drawChoices(d.presets, 'assign', [{ args: '|' + trap.id, label: say('typeDefault', fallback ? fallback.name : say('none')), isOn: !trap.own }].concat(presets().map(function (p) {
+      return { args: p.id + '|' + trap.id, label: p.name, isOn: trap.own && p.id === trap.preset };
+    })), !!state.data.saved);
+    look().show(d.noSave, !state.data.saved);
+    look().show(d.orderHead, !!preset);
+    look().show(d.last, !!preset && preset.lastResort);
+    write(d.orderName, preset ? preset.name : '');
+    offer(d.toPreset, !!preset, 'presetgo', preset ? preset.id : null);
+    look().list(d.order, preset ? preset.steps : [], function (step) { return step.item; }, function () {
+      var row = el('div');
 
-    return put(el('div', 'th-orow' + extraClass), iconNode || el('span', 'th-ispace'), el('span', 'th-wh', name), track, el('span', 'th-num', pct + '%'));
+      row.thBits = { n: el('span', 'th-num'), pic: pic('p22'), name: el('span'), why: el('small') };
+
+      return put(row, row.thBits.n, row.thBits.pic, row.thBits.name, row.thBits.why);
+    }, function (row, step, i) {
+      var bits = row.thBits;
+      var isTaken = accepts.indexOf(step.item) >= 0;
+      var isUsable = isAllowed(step.item) && isTaken && owned(step.item) > step.keep;
+
+      look().cls(row, 'ex-row' + (step.item === lit ? ' next' : isUsable ? '' : ' out'));
+      write(bits.n, i + 1);
+      drawPic(bits.pic, baitOf(step.item));
+      write(bits.name, baitOf(step.item).name);
+      write(bits.why, !isAllowed(step.item) ? say('notAllowed') : !isTaken ? say('notTaken') : say('own', owned(step.item)) + (step.keep ? ' \u00b7 ' + say('keepN', step.keep) : ''));
+      look().cls(bits.why, isAllowed(step.item) ? '' : 'ex-bad');
+    });
   }
 
-  // Picking only touches the rows involved and the side beside them; the list is not rebuilt.
+  // Picking touches the two cards involved and the detail; the list is left alone.
   function pickTrap(id) {
-    state.sel = state.sel === id ? '' : id;
-    showPicked();
+    state.sel = id;
+    state.armed = '';
+
+    if (state.tab !== 'traps' || !ui.detail) {
+      render();
+
+      return;
+    }
+
+    [ui.picked, id].forEach(function (cardId) {
+      if (ui.cards[cardId]) look().cls(ui.cards[cardId], 'ex-card act th-trap' + (cardId === id ? ' on' : ''));
+    });
+    ui.picked = id;
+    drawDetail();
   }
 
-  // From another tab: picks the trap and brings its row into view, clearing a filter that hides it.
+  // From another tab: picks the trap and brings its card into view, clearing a filter that hides it.
   function gotoTrap(id) {
     var trap = trapById(id);
 
     if (!trap) return;
 
     state.sel = id;
+    state.tab = 'traps';
 
-    if (!shows(trap, state.show) || !matchesSearch(trap)) {
+    if (!shows(trap, state.show) || !matchesSearch(trap, state.trapSearch.trim().toLowerCase())) {
       state.show = 'all';
       state.trapSearch = '';
     }
 
-    if (state.tab !== 'traps' || !ui.rows || !ui.rows[id]) {
-      state.tab = 'traps';
-      render();
-    } else {
-      showPicked();
+    render();
+
+    while (!ui.cards[id] && state.trapRows < ui.trapCount) {
+      state.trapRows += TRAP_STEP * 4;
+      drawTrapList();
     }
 
-    var row = ui.rows && ui.rows[id];
-
-    if (row && row.scrollIntoView) row.scrollIntoView({ block: 'nearest' });
-  }
-
-  function showPicked() {
-    if (!ui.rows || !ui.side) {
-      render();
-
-      return;
-    }
-
-    Object.keys(ui.rows).forEach(function (key) { setClass(ui.rows[key], 'th-sel-on', key === state.sel); });
-    fillSide();
+    if (ui.cards[id] && ui.cards[id].scrollIntoView) ui.cards[id].scrollIntoView({ block: 'nearest' });
   }
 
   // ---------- Bait tab ----------
 
-  // Presets on the left, the one picked in the middle, and the allowed bait on the right.
-  function renderBait() {
-    syncDraft();
+  function buildBait() {
+    var left = el('div', 'ex-side th-presets');
+    var main = el('div', 'ex-main');
+    var list = el('div', 'ex-scroll');
 
-    var left = el('div', 'th-c330');
-    var list = scroller('plist');
-    var main = el('div', 'th-main');
-    var editor = scroller('editor', 'th-grow');
-
-    list.appendChild(section(say('tabPresets')));
-    presets().forEach(function (p) { list.appendChild(presetCard(p)); });
-    put(list, chip('+ ' + say('newPreset'), 'newpreset', null, false), section(say('typeUses')));
-    cat.typeList.forEach(function (type) { list.appendChild(typeDefaultRow(type)); });
+    ui.presetCards = el('div');
+    ui.newPreset = act(el('button', 'ex-btn'), 'newpreset');
+    ui.typeRows = el('div');
+    put(list, heading('tabPresets'), ui.presetCards, ui.newPreset, heading('typeUses'), ui.typeRows);
     left.appendChild(list);
 
-    if (state.draft) fillEditor(editor);
+    ui.editor = buildEditor(main);
+    ui.allow = buildAllowed();
+    ui.bait = buildBaitDetail();
+    ui.baitSide = el('div', 'ex-det th-right');
 
-    main.appendChild(editor);
-    ui.side = el('div', 'th-side');
-    fillAllowedSide();
-    put(ui.body, left, main, ui.side);
+    return put(el('div', 'th-page'), left, main, ui.baitSide);
   }
 
-  function presetCard(p) {
-    var icons = el('div', 'th-ics');
-    var used = traps().filter(function (t) { return t.preset === p.id; }).length;
-    var notes = [];
+  function drawBait() {
+    var used = {};
 
-    p.steps.slice(0, 6).forEach(function (s) { icons.appendChild(icon(baitOf(s.item), 'th-i22')); });
+    syncDraft();
+    traps().forEach(function (t) { used[t.preset] = (used[t.preset] || 0) + 1; });
+    write(ui.newPreset, '+ ' + say('newPreset'));
+    look().list(ui.presetCards, presets(), idOf, function () {
+      var card = el('div');
 
-    if ((p.types || []).length) notes.push(say('defaultForList', p.types.map(function (t) { return typeOf(t).name; }).join(say('listComma'))));
+      card.thBits = { name: el('b'), note: el('div', 'ex-soft'), count: el('div', 'ex-soft'), pics: el('div', 'th-pics') };
 
-    notes.push(sayN('nTraps', used));
+      return put(card, card.thBits.name, card.thBits.note, card.thBits.count, card.thBits.pics);
+    }, function (card, p) {
+      var bits = card.thBits;
+      var types = p.types || [];
 
-    return put(act(el('div', 'th-pcard' + (p.id === state.presetId ? ' th-on' : '')), 'preset', p.id),
-      el('div', 'th-nm', p.name), el('div', 'th-wh', notes.join(' \u00b7 ')), icons.firstChild ? icons : null);
+      look().cls(card, 'ex-card act' + (p.id === state.presetId ? ' on' : ''));
+      act(card, 'preset', p.id);
+      write(bits.name, p.name);
+      look().show(bits.note, types.length > 0);
+      write(bits.note, types.length ? say('defaultForList', types.map(function (t) { return typeOf(t).name; }).join(say('listComma'))) : '');
+      write(bits.count, sayN('nTraps', used[p.id] || 0));
+      drawPics(bits.pics, p.steps.slice(0, 6).map(function (s) { return baitOf(s.item); }), 'p22');
+    });
+    // Each trap type and the preset it falls back to; a press opens that preset.
+    look().list(ui.typeRows, cat.typeList, idOf, function () {
+      var row = el('div');
+
+      row.thBits = { pic: pic('p22'), name: el('span'), preset: el('small') };
+
+      return put(row, row.thBits.pic, row.thBits.name, row.thBits.preset);
+    }, function (row, type) {
+      var preset = defaultPresetFor(type.id);
+
+      look().cls(row, 'ex-row' + (preset ? ' act' : ''));
+      act(row, preset ? 'preset' : null, preset ? preset.id : null);
+      drawPic(row.thBits.pic, type);
+      write(row.thBits.name, type.name);
+      write(row.thBits.preset, preset ? preset.name : say('none'));
+    });
+    drawEditor();
+    drawBaitSide();
   }
-
-  // Each trap type and the preset it falls back to; a press opens that preset.
-  function typeDefaultRow(type) {
-    var preset = defaultPresetFor(type.id);
-    var row = put(el('div', 'th-trow'), icon(type, 'th-i30'), el('span', 'th-wh', type.name), el('span', preset ? '' : 'th-dim', preset ? preset.name : say('none')));
-
-    return preset ? act(row, 'preset', preset.id) : row;
-  }
-
   // The editor works on a copy, so a refresh from the game never throws away what the player is typing.
   function syncDraft() {
     if (state.pendingNewFrom) {
@@ -1184,128 +1341,186 @@
     return !saved || JSON.stringify(copyPreset(saved)) !== JSON.stringify(state.draft);
   }
 
-  function fillEditor(editor) {
+  function buildEditor(main) {
+    var e = {
+      scroll: el('div', 'ex-scroll'), name: textBox('name', 'name'), save: act(el('button', 'ex-btn on'), 'savepreset'), remove: el('button'), dirty: el('span', 'ex-pill warn'),
+      noSteps: el('div', 'ex-note'), steps: el('div', 'th-stack'), last: el('div', 'ex-soft'), add: textBox('addsearch', 'search'), addList: el('div', 'th-stack th-thin'), addNote: el('div', 'ex-soft'),
+      lastSwitch: act(el('button'), 'lastresort'), source: el('div', 'ex-chips'), spoil: act(el('button'), 'spoil'), auto: el('div', 'ex-chips'), types: el('div', 'ex-chips th-wrap'),
+      uses: heading('usedBy'), noUses: el('div', 'ex-note'), useList: el('div', 'th-stack th-thin')
+    };
+
+    look().cls(e.name, 'ex-in');
+    word(e.save, 'save');
+    word(e.dirty, 'unsaved');
+    word(e.noSteps, 'noSteps');
+    word(e.last, 'lastResort');
+    word(e.noUses, 'usedNone');
+    e.body = put(el('div', 'th-edit'),
+      heading('steps'), word(el('div', 'ex-soft'), 'stepsNote'), e.noSteps, e.steps, e.last,
+      heading('addBait'), put(el('div', 'ex-find'), e.add), e.addList, e.addNote,
+      heading('rules'), settingRow('lastResort', null, e.lastSwitch), settingRow('source', null, e.source), settingRow('spoilFirst', null, e.spoil),
+      settingRow('auto', 'autoNote', e.auto), settingRow('defaultFor', null, e.types, true),
+      e.uses, e.noUses, e.useList);
+    e.scroll.appendChild(e.body);
+    e.head = put(el('div', 'th-named'), e.name, e.dirty, e.save, e.remove);
+    put(main, e.head, e.scroll);
+    e.more = look().grow(e.scroll, function () {
+      if (!state.isOpen || !state.draft || state.useRows >= e.useCount) return;
+
+      state.useRows += TRAP_STEP;
+      drawUses();
+    });
+
+    return e;
+  }
+
+  // One line of the rules and of the Settings tab. Chips that can wrap get the room the label leaves.
+  function settingRow(key, note, control, isWide) {
+    return put(el('div', 'th-setrow' + (isWide ? ' th-chiprow' : '')),
+      put(el('div', 'th-lbl'), word(el('b'), key), note ? word(el('small'), note) : null), control);
+  }
+
+  function drawEditor() {
+    var e = ui.editor;
     var d = state.draft;
-    var name = el('input', 'th-inp th-name');
-    var isArmed = state.armed === 'deletepreset|' + d.id;
-    var steps = el('div', 'th-fb');
-    var firstUsable = -1;
 
-    name.setAttribute('data-field', 'name');
-    name.setAttribute('placeholder', say('name'));
-    name.value = d.name;
+    look().show(e.head, !!d);
+    look().show(e.body, !!d);
 
-    d.steps.forEach(function (s, i) {
-      if (firstUsable < 0 && isAllowed(s.item) && owned(s.item) > s.keep) firstUsable = i;
-    });
+    if (!d) return;
 
-    put(editor,
-      put(el('div', 'th-edhd'), name, button(say('save'), 'savepreset', null, true, 'th-gold'),
-        d.id ? button(isArmed ? say('confirm') : say('delete'), 'deletepreset', d.id, true, 'th-danger' + (isArmed ? ' th-armed' : '')) : null,
-        el('span', 'th-grow'), tag(say('unsaved'), 'th-p-warn th-dirty')),
-      section(say('steps'), el('span', 'th-r', say('stepsNote'))));
-    markDirty(editor);
+    if (e.shownFor !== d) {
+      e.shownFor = d;
+      e.scroll.scrollTop = 0;
+      state.useRows = TRAP_STEP;
+      e.name.value = d.name;
+    }
 
-    if (!d.steps.length) steps.appendChild(el('div', 'th-note', say('noSteps')));
+    var isSure = state.armed === 'deletepreset|' + d.id;
+    var lit = d.steps.filter(function (s) { return isAllowed(s.item) && owned(s.item) > s.keep; })[0];
 
-    d.steps.forEach(function (step, i) { steps.appendChild(stepEditor(step, i, d.steps.length, i === firstUsable)); });
-
-    if (d.lastResort) steps.appendChild(el('div', 'th-dash', '\u221e  ' + say('lastResort')));
-
-    put(editor, steps, section(say('addBait')), addPicker(),
-      section(say('rules')),
-      setRow(say('lastResort'), null, switchButton(d.lastResort, 'lastresort')),
-      setRow(say('source'), null, segment([['bag', say('srcBag')], ['home', say('srcHome')]], d.source, 'source')),
-      setRow(say('spoilFirst'), null, switchButton(d.spoilFirst, 'spoil')),
-      setRow(say('auto'), say('autoNote'), segment(AUTOS.map(function (a) { return [a[0], say(a[1])]; }), d.auto, 'autoset')),
-      setRow(say('defaultFor'), null, typeChips(d), 'th-chiprow'));
-    fillUses(editor);
+    fill(e.name, d.name);
+    drawDirty();
+    look().cls(e.remove, 'ex-btn danger' + (isSure ? ' on' : ''));
+    offer(write(e.remove, say(isSure ? 'confirm' : 'delete')), !!d.id, 'deletepreset', d.id);
+    look().show(e.noSteps, !d.steps.length);
+    look().list(e.steps, d.steps, function (s) { return s.item; }, makeStep, function (row, step, i) { drawStep(row, step, i, d.steps.length, step === lit); });
+    look().show(e.last, d.lastResort);
+    drawAddList();
+    drawSwitch(e.lastSwitch, d.lastResort);
+    drawSwitch(e.spoil, d.spoilFirst);
+    drawChoices(e.source, 'source', [['bag', 'srcBag'], ['home', 'srcHome']].map(function (s) { return { args: s[0], label: say(s[1]), isOn: d.source === s[0] }; }));
+    drawChoices(e.auto, 'autoset', AUTOS.map(function (a) { return { args: a[0], label: say(a[1]), isOn: d.auto === a[0] }; }));
+    drawChoices(e.types, 'deftype', cat.typeList.map(function (t) { return { args: String(t.id), label: t.name, item: t, isOn: d.types.indexOf(t.id) >= 0 }; }));
+    drawUses();
   }
 
-  function typeChips(d) {
-    var box = el('div', 'th-chips');
-
-    cat.typeList.forEach(function (type) { box.appendChild(chip(type.name, 'deftype', type.id, d.types.indexOf(type.id) >= 0, null, type)); });
-
-    return box;
+  function drawDirty() {
+    look().show(ui.editor.dirty, isDirty());
   }
 
-  function stepEditor(step, i, count, isFirst) {
+  function makeStep() {
+    var row = el('div');
+    var b = row.thBits = {
+      n: el('span', 'th-num'), pic: pic('p32'), name: el('b'), info: el('small'), blocked: el('span'), draws: el('span', 'th-pics'), allow: el('button', 'ex-btn'),
+      label: el('span', 'ex-soft'), less: el('button', 'ex-btn th-move', '-'), keep: el('b'), more: el('button', 'ex-btn th-move', '+'), up: el('button', 'ex-btn th-move', '\u2191'), down: el('button', 'ex-btn th-move', '\u2193'),
+      del: el('button', 'ex-btn danger th-move', '\u00d7')
+    };
+
+    return put(row, b.n, b.pic, put(el('div', 'ex-two'), b.name, b.info), b.blocked, b.draws, b.allow, b.label,
+      put(el('span', 'ex-step'), b.less, b.keep, b.more), b.up, b.down, b.del);
+  }
+
+  function drawStep(row, step, i, count, isLit) {
+    var b = row.thBits;
     var bait = baitOf(step.item);
-    var allowed = isAllowed(step.item);
+    var isOn = isAllowed(step.item);
     var have = owned(step.item);
-    var row = el('div', 'th-it' + (!allowed ? ' th-bad' : have <= step.keep ? ' th-short' : isFirst ? ' th-go' : ''));
-    var title = put(el('b'), el('span', '', bait.name), allowed ? null : tag(say('blocked'), 'th-p-urgent'));
-    var info = put(el('div', 'th-sinfo'), title, el('small', have > step.keep ? '' : 'th-red', say('own', have) + ' \u00b7 ' + kindName(bait)), drawIcons(bait, 6));
-    var stepper = put(el('div', 'th-stepper'), plainButton('th-stp', '-', 'keepless', i, step.keep > 0), el('b', '', String(step.keep)),
-      plainButton('th-stp', '+', 'keepmore', i, step.keep < MAX_KEEP));
-    var moves = put(el('div', 'th-moves'), plainButton('th-ib', '\u2191', 'stepup', i, i > 0), plainButton('th-ib', '\u2193', 'stepdown', i, i < count - 1),
-      plainButton('th-ib th-del', '\u00d7', 'stepdel', i, true));
-    var controls = put(el('div', 'th-sctl'), allowed ? null : button(say('allow'), 'allow', '1|' + step.item, true, 'th-sm'), el('span', 'th-dim', say('keep')), stepper, moves);
 
-    return put(row, el('span', 'th-o', String(i + 1)), icon(bait, 'th-i30'), info, controls);
+    look().cls(row, 'ex-row th-step' + (!isOn ? ' no' : isLit ? ' next' : ''));
+    write(b.n, i + 1);
+    drawPic(b.pic, bait);
+    write(b.name, bait.name);
+    write(b.info, say('own', have) + ' \u00b7 ' + kindName(bait));
+    look().cls(b.info, have > step.keep ? '' : 'ex-bad');
+    drawPill(b.blocked, isOn ? '' : say('blocked'), 'bad');
+    drawPics(b.draws, (bait.draws || []).slice(0, 6).map(preyOf), 'p18');
+    offer(write(b.allow, say('allow')), !isOn, 'allow', '1|' + step.item);
+    write(b.label, say('keep'));
+    write(b.keep, step.keep);
+    press(b.less, 'keepless', i, step.keep > 0);
+    press(b.more, 'keepmore', i, step.keep < MAX_KEEP);
+    press(b.up, 'stepup', i, i > 0);
+    press(b.down, 'stepdown', i, i < count - 1);
+    press(b.del, 'stepdel', i, true);
   }
 
-  function drawIcons(bait, max) {
-    var icons = el('div', 'th-ics');
-
-    (bait.draws || []).slice(0, max).forEach(function (id) { icons.appendChild(icon(preyOf(id), 'th-i18')); });
-
-    return icons.firstChild ? icons : null;
+  function press(node, action, args, isEnabled) {
+    look().off(node, !isEnabled);
+    act(node, action, String(args));
   }
 
-  // A search box over every bait the game knows; owned and allowed baits come first.
-  function addPicker() {
-    var box = el('div', 'th-picker');
-    var search = el('input', 'th-inp th-small');
-    var list = el('div');
+  // Bait to add. Without a search it lists what the player owns; owned bait comes first, then allowed bait.
+  function drawAddList() {
+    if (!state.draft || !ui.editor) return;
 
-    search.setAttribute('data-field', 'addsearch');
-    search.setAttribute('placeholder', say('search'));
-    search.value = state.addSearch;
-    put(box, search, list);
-    ui.addList = list;
-    fillAddList();
-
-    return box;
-  }
-
-  function fillAddList() {
-    var list = ui.addList;
-
-    if (!list || !state.draft) return;
-
-    var used = state.draft.steps.map(function (s) { return s.item; });
+    var used = {};
     var query = state.addSearch.trim().toLowerCase();
-    var found = cat.baitList.filter(function (b) {
-      return used.indexOf(b.id) < 0 && (query ? b.name.toLowerCase().indexOf(query) >= 0 : owned(b.id) > 0);
-    }).sort(function (a, b) {
-      return (owned(b.id) > 0) - (owned(a.id) > 0) || isAllowed(b.id) - isAllowed(a.id) || byName(a, b);
+    var ranked = [[], [], [], []];
+
+    state.draft.steps.forEach(function (s) { used[s.item] = true; });
+    cat.baitList.forEach(function (b) {
+      var have = owned(b.id) > 0;
+
+      if (used[b.id] || !(query ? b.low.indexOf(query) >= 0 : have)) return;
+
+      ranked[(have ? 0 : 2) + (isAllowed(b.id) ? 0 : 1)].push(b);
     });
 
-    list.textContent = '';
-    found.slice(0, MAX_ADD).forEach(function (b) {
-      list.appendChild(put(act(el('div', 'th-prow'), 'stepadd', b.id), icon(b, 'th-i22'), el('span', 'th-grow', b.name), el('span', 'th-dim', say('own', owned(b.id))),
-        tag(say(isAllowed(b.id) ? 'allowed' : 'blocked'), isAllowed(b.id) ? 'th-p-good' : 'th-p-urgent')));
-    });
+    var found = ranked[0].concat(ranked[1], ranked[2], ranked[3]);
+    var more = found.length - MAX_ADD;
 
-    if (!found.length) list.appendChild(el('div', 'th-dim', say('none')));
-    if (found.length > MAX_ADD) list.appendChild(el('div', 'th-dim', say('more', found.length - MAX_ADD)));
+    fill(ui.editor.add, state.addSearch);
+    look().list(ui.editor.addList, found.slice(0, MAX_ADD), idOf, function () {
+      var row = el('div', 'ex-row act');
+
+      row.thBits = { pic: pic('p22'), name: el('span', 'ex-gap'), own: el('span', 'ex-soft'), state: el('span') };
+
+      return put(row, row.thBits.pic, row.thBits.name, row.thBits.own, row.thBits.state);
+    }, function (row, b) {
+      act(row, 'stepadd', String(b.id));
+      drawPic(row.thBits.pic, b);
+      write(row.thBits.name, b.name);
+      write(row.thBits.own, say('own', owned(b.id)));
+      drawPill(row.thBits.state, say(isAllowed(b.id) ? 'allowed' : 'blocked'), isAllowed(b.id) ? 'good' : 'bad');
+    });
+    look().show(ui.editor.addNote, !found.length || more > 0);
+    write(ui.editor.addNote, !found.length ? say('none') : more > 0 ? say('more', more) : '');
   }
 
   // The traps the preset in the editor is on now, whether by their type's default or picked for them.
-  function fillUses(well) {
+  function drawUses() {
+    var e = ui.editor;
     var using = traps().filter(function (t) { return t.preset === state.draft.id; });
 
-    well.appendChild(section(say('usedBy'), el('span', 'th-r', String(using.length))));
+    e.useCount = using.length;
+    write(e.uses.thCount, using.length);
+    look().show(e.noUses, !using.length);
+    look().list(e.useList, using.slice(0, state.useRows), idOf, function () {
+      var row = el('div', 'ex-row act');
 
-    if (!using.length) well.appendChild(el('div', 'th-note', say('usedNone')));
+      row.thBits = { pic: pic('p22'), name: el('span'), room: el('span', 'ex-soft ex-gap'), how: el('span') };
 
-    using.forEach(function (trap) {
-      well.appendChild(put(act(el('div', 'th-trow'), 'goto', trap.id), icon(typeOf(trap.type), 'th-i30'),
-        put(el('span', 'th-wh'), text(typeOf(trap.type).name + ' \u00b7 ' + roomTitle(trap))),
-        tag(say(trap.own ? 'ownPick' : 'useDefault'), trap.own ? 'th-p-warn' : 'th-p-dim')));
+      return put(row, row.thBits.pic, row.thBits.name, row.thBits.room, row.thBits.how);
+    }, function (row, trap) {
+      act(row, 'goto', trap.id);
+      drawPic(row.thBits.pic, typeOf(trap.type));
+      write(row.thBits.name, typeOf(trap.type).name);
+      write(row.thBits.room, roomTitle(trap));
+      drawPill(row.thBits.how, say(trap.own ? 'ownPick' : 'useDefault'), trap.own ? 'warn' : '');
     });
+
+    if (state.useRows < using.length) e.more.again();
   }
 
   function editDraft(change) {
@@ -1313,12 +1528,6 @@
 
     change(state.draft);
     render();
-  }
-
-  function markDirty(scope) {
-    var mark = (scope || ui.body).querySelector('.th-dirty');
-
-    if (mark) mark.style.display = isDirty() ? '' : 'none';
   }
 
   function moveStep(i, by) {
@@ -1389,6 +1598,8 @@
 
   // ---------- Allowed bait ----------
 
+  // ---------- Allowed bait ----------
+
   function baitShows(b, show) {
     switch (show) {
       case 'owned':
@@ -1404,213 +1615,268 @@
     }
   }
 
-  // The right side of the Bait tab: the allowed list with its filters and quick picks, or one bait picked from it.
-  function fillAllowedSide() {
-    var side = ui.side;
-    var b = state.baitSel ? cat.baits[state.baitSel] : null;
+  function buildAllowed() {
+    var a = {
+      head: heading('tabAllowed'), filters: el('div', 'th-wrap'), search: textBox('search', 'search'), kinds: el('div', 'th-wrap'), list: el('div', 'ex-scroll'), note: el('div', 'ex-note'),
+      presets: el('button', 'ex-btn'), universal: el('button', 'ex-btn'), allow: act(el('button', 'ex-btn'), 'allowshown', '1'), block: act(el('button', 'ex-btn danger'), 'allowshown', '0')
+    };
 
-    side.textContent = '';
+    word(a.note, 'noBaitMatch');
+    word(a.allow, 'allowShown');
+    word(a.block, 'blockShown');
+    a.root = put(el('div', 'th-allow'), a.head, a.filters, put(el('div', 'ex-find'), a.search), a.kinds, a.note, a.list,
+      put(el('div', 'th-pad'), put(el('div', 'th-wrap'), a.presets, a.universal, a.allow, a.block), word(el('div', 'ex-soft'), 'allowedNote')));
+    a.more = look().grow(a.list, function () {
+      if (!state.isOpen || state.baitRows >= a.count) return;
 
-    if (b) {
-      baitDetail(side, b);
-
-      return;
-    }
-
-    var search = el('input', 'th-inp th-small');
-    var kindChips = el('div', 'th-chips');
-    var inPresets = cat.baitList.filter(function (x) { return presetUses[x.id] && !isAllowed(x.id); }).map(function (x) { return x.id; });
-    var universal = cat.baitList.filter(function (x) { return x.kind === 'universal' && owned(x.id) > 0 && !isAllowed(x.id); }).map(function (x) { return x.id; });
-
-    search.setAttribute('data-field', 'search');
-    search.setAttribute('placeholder', say('search'));
-    search.value = state.search;
-    KINDS.forEach(function (kind) { kindChips.appendChild(chip(say(KIND_WORD[kind]), 'kind', kind, state.kind === kind)); });
-    ui.baitList = scroller('baitlist', 'th-grow');
-
-    put(side, section(say('tabAllowed'), el('span', 'th-r', String((state.data.allowed || []).length))),
-      showChips(), search, kindChips, ui.baitList,
-      put(el('div', 'th-q2'),
-        button(say('allowPresets') + ' (' + inPresets.length + ')', 'allow', '1|' + inPresets.join(','), inPresets.length > 0),
-        button(say('allowUniversal') + ' (' + universal.length + ')', 'allow', '1|' + universal.join(','), universal.length > 0),
-        shownButton(say('allowShown'), '1', ''),
-        shownButton(say('blockShown'), '0', 'th-danger')),
-      el('div', 'th-hint', say('allowedNote')));
-    fillBaitList();
-  }
-
-  function showChips() {
-    var box = el('div', 'th-chips');
-
-    BAIT_SHOWS.forEach(function (s) {
-      box.appendChild(chip(say(s[1]), 'filter', s[0], state.baitShow === s[0], cat.baitList.filter(function (b) { return baitShows(b, s[0]); }).length));
+      state.baitRows += BAIT_STEP;
+      drawBaitList();
     });
 
-    return box;
+    return a;
   }
 
+  // The right side of the Bait tab: the allowed list with its filters and quick picks, or one bait picked from it.
+  function drawBaitSide() {
+    var bait = state.baitSel ? cat.baits[state.baitSel] : null;
+
+    swap(ui.baitSide, bait ? ui.bait.root : ui.allow.root);
+
+    if (bait) drawBaitDetail(bait);
+    else drawAllowed();
+  }
+
+  function drawAllowed() {
+    var a = ui.allow;
+    var counts = { owned: 0, allowed: 0, blocked: 0, inpreset: 0, all: cat.baitList.length };
+    var inPresets = [];
+    var universal = [];
+
+    // One pass for every number on this side: the game has thousands of baits.
+    cat.baitList.forEach(function (b) {
+      var have = owned(b.id) > 0;
+      var isOn = isAllowed(b.id);
+
+      counts[isOn ? 'allowed' : 'blocked']++;
+
+      if (have) counts.owned++;
+      if (presetUses[b.id]) counts.inpreset++;
+      if (isOn) return;
+      if (presetUses[b.id]) inPresets.push(b.id);
+      if (have && b.kind === 'universal') universal.push(b.id);
+    });
+
+    write(a.head.thCount, (state.data.allowed || []).length);
+    drawChoices(a.filters, 'filter', BAIT_SHOWS.map(function (s) { return { args: s[0], label: say(s[1]), count: counts[s[0]], isOn: state.baitShow === s[0] }; }));
+    drawChoices(a.kinds, 'kind', KINDS.map(function (k) { return { args: k, label: say(KIND_WORD[k]), isOn: state.kind === k }; }));
+    drawQuickAllow(a.presets, 'allowPresets', inPresets);
+    drawQuickAllow(a.universal, 'allowUniversal', universal);
+    drawBaitList();
+  }
+
+  function drawQuickAllow(node, key, ids) {
+    write(node, say(key) + ' (' + ids.length + ')');
+    look().off(node, !ids.length);
+    act(node, 'allow', '1|' + ids.join(','));
+  }
+
+  // In name order, with owned bait first.
   function shownBaits() {
     var query = state.search.trim().toLowerCase();
+    var have = [];
+    var rest = [];
 
-    return cat.baitList.filter(function (b) {
-      if (state.kind && b.kind !== state.kind) return false;
-      if (query && b.name.toLowerCase().indexOf(query) < 0) return false;
-
-      return baitShows(b, state.baitShow);
-    }).sort(function (a, b) {
-      return (owned(b.id) > 0) - (owned(a.id) > 0) || byName(a, b);
+    cat.baitList.forEach(function (b) {
+      if (state.kind && b.kind !== state.kind) return;
+      if (query && b.low.indexOf(query) < 0) return;
+      if (baitShows(b, state.baitShow)) (owned(b.id) > 0 ? have : rest).push(b);
     });
+
+    return have.concat(rest);
   }
 
-  // Owned bait first; Allow all shown and Block all shown act on every bait that matches, past the cut too.
-  function fillBaitList() {
-    var list = ui.baitList;
-
-    if (!list) return;
-
+  function drawBaitList() {
+    var a = ui.allow;
     var shown = shownBaits();
 
-    list.textContent = '';
-    shown.slice(0, MAX_ROWS).forEach(function (b) { list.appendChild(baitRow(b)); });
+    a.count = shown.length;
+    fill(a.search, state.search);
+    look().show(a.note, !shown.length);
+    look().show(a.list, shown.length > 0);
+    look().off(a.allow, !shown.length);
+    look().off(a.block, !shown.length);
+    look().list(a.list, shown.slice(0, state.baitRows), idOf, function () {
+      var row = el('div');
 
-    if (!shown.length) list.appendChild(el('div', 'th-none', say('noBaitMatch')));
-    if (shown.length > MAX_ROWS) list.appendChild(el('div', 'th-note', say('more', shown.length - MAX_ROWS)));
+      row.thBits = { pic: pic('p32'), name: el('b'), info: el('small'), state: el('button', 'ex-btn') };
 
-    var ids = shown.map(function (b) { return b.id; }).join(',');
+      return put(row, row.thBits.pic, put(el('div', 'ex-two'), row.thBits.name, row.thBits.info), row.thBits.state);
+    }, function (row, b) {
+      var isOn = isAllowed(b.id);
+      var have = owned(b.id);
 
-    ui.side.querySelectorAll('[data-shown]').forEach(function (node) {
-      node.setAttribute('data-args', node.getAttribute('data-shown') + '|' + ids);
-      node.disabled = shown.length === 0;
+      look().cls(row, 'ex-row act th-bait' + (isOn ? '' : ' off'));
+      act(row, 'bait', String(b.id));
+      drawPic(row.thBits.pic, b);
+      write(row.thBits.name, b.name);
+      write(row.thBits.info, kindName(b) + (have ? ' \u00b7 ' + say('own', have) : ''));
+      write(row.thBits.state, say(isOn ? 'allowed' : 'blocked'));
+      act(row.thBits.state, 'allow', (isOn ? '0|' : '1|') + b.id);
     });
+
+    if (state.baitRows < shown.length) a.more.again();
   }
 
-  function shownButton(content, flag, extraClass) {
-    var node = button(content, 'allow', flag + '|', true, extraClass);
-    node.setAttribute('data-shown', flag);
+  function showBaits(change) {
+    change();
+    state.baitRows = BAIT_STEP;
 
-    return node;
+    if (ui.allow) ui.allow.list.scrollTop = 0;
+
+    render();
   }
 
-  function baitRow(b) {
-    var isOn = isAllowed(b.id);
-    var have = owned(b.id);
+  // Acts on every bait that matches the filters, also those further down than the list has drawn.
+  function allowShown(flag) {
+    var ids = shownBaits().map(idOf);
 
-    return put(act(el('div', 'th-bait' + (isOn ? '' : ' th-off')), 'bait', b.id), icon(b, 'th-i30'),
-      put(el('div', 'th-grow th-sinfo'), el('b', '', b.name), el('small', '', kindName(b) + (have ? ' \u00b7 ' + say('own', have) : ''))),
-      button(say(isOn ? 'allowed' : 'blocked'), 'allow', (isOn ? '0|' : '1|') + b.id, true, 'th-sm ' + (isOn ? 'th-ok' : 'th-no')));
+    if (ids.length) sendAction('allow|' + flag + '|' + ids.join(','));
   }
 
   function pickBait(id) {
     state.baitSel = state.baitSel === +id ? 0 : +id;
-
-    if (!ui.side || state.tab !== 'bait') {
-      render();
-
-      return;
-    }
-
-    fillAllowedSide();
+    render();
   }
 
   // One bait: whether traps may use it, the presets that list it, what it attracts and which traps take it.
-  function baitDetail(side, b) {
-    var isOn = isAllowed(b.id);
-    var uses = presetUses[b.id] || [];
-    var scroll = scroller('baitdetail', 'th-grow');
-    var takers = cat.typeList.filter(function (t) { return (t.accepts || []).indexOf(b.id) >= 0; });
-    var takenChips = el('div', 'th-pchips');
+  function buildBaitDetail() {
+    var d = {
+      icon: pic('p60'), name: el('div', 'ex-name'), info: el('div', 'ex-soft'), state: el('span'), back: act(el('button', 'ex-btn'), 'baitback'),
+      uses: el('div', 'th-stack th-thin'), noUses: el('div', 'ex-soft'), skipped: el('div', 'ex-bad'), draws: el('div', 'th-stack th-thin'), noDraws: el('div', 'ex-soft'),
+      takers: el('div', 'th-stack th-thin'), noTakers: el('div', 'ex-soft'), main: el('button')
+    };
 
-    put(scroll, button('\u2039 ' + say('back'), 'baitback', null, true, 'th-ghost th-sm'),
-      put(el('div', 'th-det-hd'), icon(b, 'th-i56'),
-        put(el('div', 'th-mid'), el('div', 'th-nm', b.name), el('div', 'th-wh', kindName(b) + ' \u00b7 ' + say('own', owned(b.id)))),
-        tag(say(isOn ? 'allowed' : 'blocked'), isOn ? 'th-p-good' : 'th-p-urgent')),
-      section(say('inPresets')));
+    word(d.noUses, 'notInPresets');
+    word(d.skipped, 'skipped');
+    word(d.noDraws, 'none');
+    word(d.noTakers, 'none');
+    d.scroll = put(el('div', 'ex-scroll'), put(el('div', 'th-body'),
+      put(el('div'), d.back),
+      put(el('div', 'ex-dtop'), put(el('div', 'ex-plate'), d.icon), put(el('div', 'th-who'), d.name, d.info, d.state)),
+      heading('inPresets'), d.noUses, d.uses, d.skipped, heading('drawsIn'), d.noDraws, d.draws, heading('takenByHead'), d.noTakers, d.takers));
+    d.root = put(el('div', 'th-page th-col'), d.scroll, put(el('div', 'th-pad'), d.main));
 
-    if (!uses.length) scroll.appendChild(el('div', 'th-note', say('notInPresets')));
-
-    uses.forEach(function (u) {
-      scroll.appendChild(put(act(el('div', 'th-nrow th-link'), 'preset', u.preset.id), el('span', 'th-grow', say('presetStep', u.preset.name, u.step)),
-        u.keep ? el('span', 'th-dim', say('keepN', u.keep)) : null));
-    });
-
-    if (uses.length && !isOn) scroll.appendChild(el('div', 'th-red', say('skipped')));
-
-    if (!takers.length) takenChips.appendChild(el('span', 'th-dim', say('none')));
-
-    takers.forEach(function (t) { takenChips.appendChild(put(el('span', 'th-pchip'), icon(t, 'th-i22'), el('span', '', t.name))); });
-
-    put(scroll, section(say('drawsIn')), preyChips(b.draws || []), section(say('takenByHead')), takenChips);
-    put(side, scroll, put(el('div', 'th-cta'), button(say(isOn ? 'block' : 'allow'), 'allow', (isOn ? '0|' : '1|') + b.id, true, isOn ? 'th-big th-danger' : 'th-big th-gold')));
+    return d;
   }
 
-  function preyChips(ids) {
-    var box = el('div', 'th-pchips');
+  function drawBaitDetail(b) {
+    var d = ui.bait;
+    var isOn = isAllowed(b.id);
+    var uses = presetUses[b.id] || [];
+    var takers = cat.typeList.filter(function (t) { return (t.accepts || []).indexOf(b.id) >= 0; });
 
-    ids.forEach(function (id) {
-      var prey = preyOf(id);
+    if (d.shownFor !== b.id) {
+      d.shownFor = b.id;
+      d.scroll.scrollTop = 0;
+    }
 
-      box.appendChild(put(el('span', 'th-pchip'), icon(prey, 'th-i22'), el('span', '', prey.name + (prey.rare ? ' \u2605' : ''))));
+    write(d.back, '\u2039 ' + say('back'));
+    drawPic(d.icon, b);
+    write(d.name, b.name);
+    write(d.info, kindName(b) + ' \u00b7 ' + say('own', owned(b.id)));
+    drawPill(d.state, say(isOn ? 'allowed' : 'blocked'), isOn ? 'good' : 'bad');
+    look().show(d.noUses, !uses.length);
+    look().list(d.uses, uses, function (u) { return u.preset.id; }, function () {
+      var row = el('div', 'ex-row act');
+
+      row.thBits = { name: el('span', 'ex-gap'), keep: el('span', 'ex-soft') };
+
+      return put(row, row.thBits.name, row.thBits.keep);
+    }, function (row, u) {
+      act(row, 'preset', u.preset.id);
+      write(row.thBits.name, say('presetStep', u.preset.name, u.step));
+      write(row.thBits.keep, u.keep ? say('keepN', u.keep) : '');
     });
+    look().show(d.skipped, uses.length > 0 && !isOn);
+    drawNamed(d.draws, d.noDraws, (b.draws || []).map(preyOf));
+    drawNamed(d.takers, d.noTakers, takers);
+    write(d.main, say(isOn ? 'block' : 'allow'));
+    look().cls(d.main, 'ex-go' + (isOn ? ' alt' : ''));
+    act(d.main, 'allow', (isOn ? '0|' : '1|') + b.id);
+  }
 
-    if (!ids.length) box.appendChild(el('span', 'th-dim', say('none')));
+  function drawNamed(parent, none, items) {
+    look().show(none, !items.length);
+    look().list(parent, items, idOf, function () {
+      var row = el('div', 'ex-row');
 
-    return box;
+      row.thBits = { pic: pic('p22'), name: el('span') };
+
+      return put(row, row.thBits.pic, row.thBits.name);
+    }, function (row, item) {
+      drawPic(row.thBits.pic, item);
+      write(row.thBits.name, item.name + (item.rare ? ' \u2605' : ''));
+    });
   }
 
   // ---------- Settings tab ----------
 
-  function keyCap(name) {
-    return el('span', 'th-kbd th-key', name || say('keyOff'));
+  function buildSettings() {
+    var set = el('div', 'th-set');
+
+    ui.setCheck = el('span', 'th-key');
+    ui.setWindow = el('span', 'th-key');
+    ui.setWindowNote = el('small');
+    ui.quiet = word(el('div', 'ex-warn'), 'quietTraps');
+    ui.sounds = SOUNDS.map(function () { return el('div', 'ex-chips'); });
+    ui.setRefill = el('button', 'ex-sw');
+    put(set, heading('keys'), settingRow('keyCheck', 'keyCheckNote', ui.setCheck),
+      put(el('div', 'th-setrow'), put(el('div', 'th-lbl'), word(el('b'), 'keyWindow'), ui.setWindowNote), ui.setWindow),
+      heading('keyCheck'), settingRow('hRefill', null, ui.setRefill),
+      heading('sounds'), word(el('div', 'ex-soft'), 'soundsNote'), ui.quiet);
+    SOUNDS.forEach(function (sound, i) { set.appendChild(settingRow(sound[1], null, ui.sounds[i])); });
+    put(set, heading('kOther'), word(el('div', 'ex-soft'), 'presetFile'));
+
+    return put(el('div', 'ex-main'), put(el('div', 'ex-scroll'), set));
   }
 
-  function renderSettings() {
+  function drawSettings() {
     var data = state.data;
-    var main = el('div', 'th-main');
-    var well = scroller('settings', 'th-grow');
     var sounds = data.sounds || {};
     var isElsewhere = !!data.soundsElsewhere;
 
-    well.style.maxWidth = '980px';
-    put(well, section(say('keys')),
-      setRow(say('keyCheck'), say('keyCheckNote'), keyCap(data.checkKey)),
-      setRow(say('keyWindow'), state.key ? say('keyWindowNote') : say('keyNone'), keyCap(state.key)),
-      section(say('sounds')), el('div', 'th-note', say('soundsNote')));
-
-    if (isElsewhere) well.appendChild(el('div', 'th-banner', say('quietTraps')));
-
-    SOUNDS.forEach(function (sound) {
-      well.appendChild(setRow(say(sound[1]), null, segment(MODES.map(function (m) { return [m[0], say(m[1])]; }), sounds[sound[0]], 'sound', !isElsewhere, sound[0] + '|')));
+    write(ui.setCheck, data.checkKey || say('keyOff'));
+    write(ui.setWindow, state.key || say('keyOff'));
+    write(ui.setWindowNote, say(state.key ? 'keyWindowNote' : 'keyNone'));
+    drawRefill(ui.setRefill);
+    look().show(ui.quiet, isElsewhere);
+    SOUNDS.forEach(function (sound, i) {
+      drawChoices(ui.sounds[i], 'sound', MODES.map(function (m) {
+        return { args: sound[0] + '|' + m[0], label: say(m[1]), isOn: sounds[sound[0]] === m[0] };
+      }), !isElsewhere);
     });
-
-    put(well, section(say('kOther')), el('div', 'th-note', say('presetFile')));
-    main.appendChild(well);
-    ui.body.appendChild(main);
   }
 
-  // ---------- shared ----------
-
-  function icon(item, sizeClass) {
-    var box = el('div', 'th-icon ' + sizeClass);
-    var letter = String(item.name || '?').charAt(0).toUpperCase();
-
-    if (item.icon) {
-      var img = el('img');
-      img.setAttribute('data-letter', letter);
-      img.src = item.icon;
-      box.appendChild(img);
-    } else {
-      box.textContent = letter;
-    }
-
-    return box;
+  // The same switch as the box in the HUD's trap panel.
+  function drawRefill(node) {
+    drawSwitch(node, state.data.rebaitOnCheck);
+    act(node, 'checkrebait', state.data.rebaitOnCheck ? '0' : '1');
   }
+
+  var PAGES = {
+    traps: { build: buildTraps, draw: drawTraps },
+    bait: { build: buildBait, draw: drawBait },
+    settings: { build: buildSettings, draw: drawSettings }
+  };
+
+  // ---------- driven by the plugin ----------
 
   function open(data) {
     build();
     useData(data);
     state.isOpen = true;
-    state.isTyping = false;
-    ui.status.textContent = '';
+    state.typing = null;
+    write(ui.status, '');
     ui.root.style.display = 'flex';
     render();
   }
@@ -1624,19 +1890,19 @@
     state.isOpen = false;
     state.armed = '';
 
-    if (state.isTyping) send('focus|0');
+    if (state.typing) send('focus|0');
 
-    state.isTyping = false;
+    state.typing = null;
 
     if (ui) ui.root.style.display = 'none';
   }
 
-  function status(text) {
+  function status(content) {
     build();
     clearBusy();
 
     // With the window closed the plugin shows the line as an Exiled's Toolkit toast instead.
-    if (state.isOpen) ui.status.textContent = text;
+    if (state.isOpen) write(ui.status, content);
   }
 
   // Whether a game with a home is loaded, and the key that opens the window ('' when none): the HUD button is only
@@ -1645,7 +1911,7 @@
     state.isLive = !!isLive;
     state.key = key || '';
 
-    if (ui && state.isOpen) renderKeys();
+    if (ui && state.isOpen) drawKeys();
 
     refreshHud();
   }
@@ -1654,7 +1920,7 @@
   function badge(count) {
     state.badge = Math.max(0, count | 0);
 
-    if (ui && state.isOpen) renderTabs();
+    if (ui && state.isOpen) drawTabs();
 
     refreshHud();
   }
@@ -1677,10 +1943,7 @@
     etk = api;
 
     // A window drawn before the Toolkit arrived gets its style and its size now.
-    if (ui) {
-      addStyle();
-      sizeWindow();
-    }
+    if (ui) dressWindow();
 
     hudButton = etk.addHudButton({
       id: HUD_CLASS, order: DOCK_ORDER, icon: CAGE_PATH, title: 'Trap Hub', badgeClass: 'th-hud-badge', shown: false,
@@ -1725,18 +1988,6 @@
   function noteHudPlaced() {
     if (!hasReportedHudPlaced) send('diag|HUD button placed in the tool column');
     hasReportedHudPlaced = true;
-  }
-
-  function cage(doc) {
-    var svg = doc.createElementNS(SVG_NS, 'svg');
-    var path = doc.createElementNS(SVG_NS, 'path');
-
-    svg.setAttribute('class', 'icon-svg');
-    svg.setAttribute('viewBox', '0 0 24 24');
-    path.setAttribute('d', CAGE_PATH);
-    svg.appendChild(path);
-
-    return svg;
   }
 
   // ---------- the game's trap panel ----------

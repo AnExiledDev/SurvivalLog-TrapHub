@@ -122,6 +122,20 @@ public class OddsAndRouteTests
     }
 
     [Fact]
+    public void The_hours_to_a_roll_count_the_hour_starts_until_it()
+    {
+        const int day = 86400;
+        var start = day + 10 * 3600 + 1800;
+
+        // From 10:31 to 11:00 the next day.
+        Assert.Equal(25, CatchClock.HoursToRoll(start + 60, start, day, holdsPrey: false));
+        // Long overdue, so it rolls when the next hour starts.
+        Assert.Equal(1, CatchClock.HoursToRoll(start + 5 * day, start, day, holdsPrey: false));
+        Assert.Null(CatchClock.HoursToRoll(start + 60, start, day, holdsPrey: true));
+        Assert.Null(CatchClock.HoursToRoll(start + 60, 0, day, holdsPrey: false));
+    }
+
+    [Fact]
     public void A_start_stamped_just_after_the_hour_rolls_on_that_hour_again()
     {
         // The game stamps a missed roll a moment after the hour turns and checks again a moment after the hour turns,

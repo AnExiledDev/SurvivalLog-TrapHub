@@ -41,9 +41,8 @@ public class PageScriptTests
     {
         var page = Opened();
 
-        Assert.Equal("Pantry|Pantry|Attic", page.Text("panel().querySelectorAll('.th-grp-h').map(function (n) { return n.querySelector('b').textContent; }).join('|')"));
-        Assert.Equal("1", page.Text("panel().querySelectorAll('.th-here').length"));
-        Assert.Contains("Floor 1", page.Text("panel().querySelector('.th-here').parentNode.textContent"));
+        Assert.Equal("Pantry|Pantry|Attic", page.Text("panel().querySelectorAll('.th-grp').map(function (n) { return n.querySelector('b').textContent; }).join('|')"));
+        Assert.Equal("Floor 1", page.Text("panel().querySelectorAll('.th-grp').filter(function (n) { return n.textContent.indexOf('You are here') >= 0; }).map(function (n) { return n.querySelector('em').textContent.split(' \u00b7 ')[0]; }).join('|')"));
         Assert.Equal(4, (int)double.Parse(page.Text("panelButtons('pick').length")));
     }
 
@@ -57,8 +56,9 @@ public class PageScriptTests
         };
         var page = Opened(game);
 
-        Assert.Equal("3 traps \u00b7 1 needs you", page.Text("panel().querySelector('.th-whd').querySelector('small').textContent"));
-        var heads = page.Text("panel().querySelectorAll('.th-grp-h').map(function (n) { return n.querySelector('span').textContent; }).join('|')").Split('|');
+        Assert.Equal("3 traps", page.Text("panel().querySelector('.ex-sub').textContent"));
+        Assert.Equal("1 needs you", page.Text("panel().querySelector('.th-need').textContent"));
+        var heads = page.Text("panel().querySelectorAll('.th-grp').map(function (n) { return n.querySelector('em').textContent; }).join('|')").Split('|');
 
         Assert.Contains("Floor 2 \u00b7 1 trap", heads);
         Assert.Contains("Floor 1 \u00b7 2 traps", heads);
@@ -111,7 +111,7 @@ public class PageScriptTests
     }
 
     [Fact]
-    public void The_needs_list_says_what_waits_and_opens_the_traps_that_need_you()
+    public void The_needs_list_says_what_waits_and_each_line_shows_its_own_traps()
     {
         var page = Opened();
 
@@ -120,7 +120,12 @@ public class PageScriptTests
 
         page.Click("panel().querySelectorAll('.th-todo')[0]");
 
-        Assert.Equal("1,2,3", ListedTraps(page));
+        Assert.Equal("1", ListedTraps(page));
+
+        // Pressed again, the line gives the whole list back.
+        page.Click("panel().querySelectorAll('.th-todo')[0]");
+
+        Assert.Equal("1,2,3,4", string.Join(",", ListedTraps(page).Split(',').Order()));
     }
 
     // Each full trap reads as its type and room, and the traps are a list. Chinese joins both with its own commas.
@@ -149,7 +154,7 @@ public class PageScriptTests
 
         ShowTab(page, "bait");
 
-        Assert.StartsWith(expected, page.Text("panel().querySelector('.th-pcard').querySelector('.th-wh').textContent"));
+        Assert.Equal(expected, page.Text("panel().querySelector('.th-presets').querySelector('.ex-card').querySelector('.ex-soft').textContent"));
     }
 
     [Fact]
@@ -169,20 +174,21 @@ public class PageScriptTests
     }
 
     [Fact]
-    public void A_picked_trap_shows_its_detail_and_back_returns_to_the_needs_list()
+    public void A_picked_trap_shows_its_detail_beside_the_check_button()
     {
         var page = Opened();
 
         page.Click("panelButton('pick','1')");
 
         Assert.True(page.Is("panelButton('take','1')"));
-        Assert.True(page.Is("panelButton('pick','1').className.indexOf('th-sel-on') >= 0"));
-        Assert.False(page.Is("panelButton('checkall')"));
-
-        page.Click("panelButton('back')");
-
+        Assert.True(page.Is("panelButton('pick','1').classList.contains('on')"));
         Assert.True(page.Is("panelButton('checkall')"));
-        Assert.False(page.Is("panelButton('pick','1').className.indexOf('th-sel-on') >= 0"));
+
+        page.Click("panelButton('pick','2')");
+
+        Assert.False(page.Is("panelButton('take','1')"));
+        Assert.True(page.Is("panelButton('rebait','2')"));
+        Assert.False(page.Is("panelButton('pick','1').classList.contains('on')"));
     }
 
     [Fact]
@@ -268,7 +274,7 @@ public class PageScriptTests
         Assert.Equal("1", page.Text("panel().querySelectorAll('.th-chiprow').length"));
         Assert.Contains(".th-setrow.th-chiprow .th-lbl{flex:none}", css);
         Assert.Contains(".th-setrow.th-chiprow .th-lbl b{white-space:nowrap}", css);
-        Assert.Contains(".th-setrow.th-chiprow .th-chips{flex:1;min-width:0;margin:0}", css);
+        Assert.Contains(".th-setrow.th-chiprow .ex-chips{flex:1;min-width:0;", css);
     }
 
     [Fact]
@@ -321,7 +327,7 @@ public class PageScriptTests
 
         page.Click("panel().querySelectorAll('.th-bait')[1].querySelector('[data-act]')");
         page.Status("");
-        page.Click("panelButtons('allow').filter(function (n) { return n.getAttribute('data-shown') === '1'; })[0]");
+        page.Click("panelButton('allowshown','1')");
 
         Assert.Equal(new[] { (true, "202"), (true, "200,202") }, page.Sent.Cast<PageCommand.Allow>().Select(a => (a.IsAllowed, string.Join(",", a.ItemIds))));
     }
@@ -390,6 +396,56 @@ public class PageScriptTests
             x is PageCommand.Assign a && y is PageCommand.Assign b && a.PresetId == b.PresetId && a.TrapIds.SequenceEqual(b.TrapIds);
 
         public int GetHashCode(PageCommand obj) => 0;
+    }
+
+    [Fact]
+    public void The_traps_say_when_they_can_next_catch_something()
+    {
+        var game = new FakeGame
+        {
+            Traps = { T(1, bait: Carrot) with { HoursToRoll = 5 }, T(2, bait: Carrot) with { HoursToRoll = 1 }, T(3, prey: Rabbit, state: TrapState.Prey) },
+            Stock = { Bag(1, Carrot, 5) },
+        };
+        var page = Opened(game);
+
+        page.Click("panelButton('pick','1')");
+
+        Assert.Contains("In 5 hours", page.Text("panel().querySelector('.th-right').textContent"));
+        Assert.Contains("Within the hour", page.Text("panel().querySelector('.th-left').textContent"));
+
+        // A trap that holds a catch has no next chance until it is emptied, so its line is hidden.
+        page.Click("panelButton('pick','3')");
+
+        Assert.DoesNotContain("In 5 hours", page.Text("panel().querySelector('.th-right').textContent"));
+    }
+
+    [Fact]
+    public void The_refill_switch_sends_the_other_state_and_does_not_hold_the_buttons()
+    {
+        var page = Opened();
+
+        page.Click("panelButton('checkrebait')");
+        page.Click("panelButton('checkall')");
+
+        Assert.Equal(new PageCommand[] { new PageCommand.RebaitOnCheck(false), new PageCommand.CheckAll(false) }, page.Sent);
+
+        page.SetData(TrapView.Ready(Home().World, TwoPresets(), Settings with { RebaitOnCheck = false }));
+
+        Assert.Equal("1", page.Text("panelButton('checkrebait').getAttribute('data-args')"));
+    }
+
+    [Fact]
+    public void A_filter_whose_job_is_done_gives_the_list_back()
+    {
+        var page = Opened();
+
+        page.Click("panelButton('show','collect')");
+
+        var emptied = new FakeGame { Traps = { T(1, bait: Carrot), T(4, bait: Carrot) }, Stock = { Bag(1, Carrot, 5) } };
+
+        page.SetData(TrapView.Ready(emptied.World, TwoPresets(), Settings));
+
+        Assert.Equal("1,4", ListedTraps(page));
     }
 
     // ===== UI size (Exiled's Toolkit) =====

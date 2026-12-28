@@ -375,11 +375,6 @@
       "zh": "已捕获：{0}",
       "text": "捕獲：{0}"
     },
-    "TrapHub.Texts.Page.next": {
-      "en": "Re-bait uses: {0}",
-      "zh": "布饵将使用：{0}",
-      "text": "次に置くエサ：{0}"
-    },
     "TrapHub.Texts.Page.nextShort": {
       "en": "Empty, will use {0}",
       "zh": "空置，将使用{0}",
@@ -505,11 +500,6 @@
       "zh": "所有陷阱都已布置并有诱饵。",
       "text": "すべての罠が作動中で、エサも入っています。"
     },
-    "TrapHub.Texts.Page.fBreaks": {
-      "en": "About to break",
-      "zh": "即将损坏",
-      "text": "まもなく壊れる"
-    },
     "TrapHub.Texts.Page.findTrap": {
       "en": "Find a trap, room or prey",
       "zh": "查找陷阱、房间或猎物",
@@ -569,11 +559,6 @@
       "en": "Back",
       "zh": "返回",
       "text": "戻る"
-    },
-    "TrapHub.Texts.Page.thisTrap": {
-      "en": "This trap",
-      "zh": "此陷阱",
-      "text": "この罠"
     },
     "TrapHub.Texts.Page.nextBait": {
       "en": "Next bait",
@@ -1050,6 +1035,21 @@
       "zh": "没有可用诱饵的陷阱：{0} 个。",
       "text": "使えるエサが残っていない罠：{0}個。"
     },
+    "TrapHub.Texts.Page.rollHead": {
+      "en": "Next chance to catch",
+      "zh": "下次捕获机会",
+      "text": "次に捕まえられる機会"
+    },
+    "TrapHub.Texts.Page.rollSoon": {
+      "en": "Within the hour",
+      "zh": "一小时内",
+      "text": "1時間以内"
+    },
+    "TrapHub.Texts.Page.editPreset": {
+      "en": "Edit preset",
+      "zh": "编辑预设",
+      "text": "プリセットを編集"
+    },
     "TrapHub.Texts.PageCounts.nTraps.One": {
       "en": "{0} trap",
       "zh": "{0} 个陷阱",
@@ -1113,6 +1113,19 @@
       "text": "{1}つの階にある罠{0}個、この階から開始",
       "counts": {
         "other": "{1}つの階にある罠{0}個、この階から開始"
+      }
+    },
+    "TrapHub.Texts.PageCounts.rollIn.One": {
+      "en": "In {0} hour",
+      "zh": "{0} 小时后",
+      "text": "{0}時間後"
+    },
+    "TrapHub.Texts.PageCounts.rollIn.Many": {
+      "en": "In {0} hours",
+      "zh": "{0} 小时后",
+      "text": "{0}時間後",
+      "counts": {
+        "other": "{0}時間後"
       }
     },
     "TrapHub.about.Name": {

@@ -95,8 +95,8 @@ internal sealed class TrapSession
 
     private string CheckKeyName => _checkKey == KeyCode.None ? "" : _checkKey.ToString();
 
-    /// <summary>Made again only when a key or sound setting changes.</summary>
-    private ViewSettings Settings => _settings ??= new ViewSettings(_sounds, _isSoundsElsewhere, PanelKeyName, CheckKeyName);
+    /// <summary>Made again only when one of its settings changes.</summary>
+    private ViewSettings Settings => _settings ??= new ViewSettings(_sounds, _isSoundsElsewhere, PanelKeyName, CheckKeyName, _isRebaitOnCheck);
 
     public void UseSounds(IReadOnlyDictionary<SoundGroup, SoundMode> sounds, bool isSoundsElsewhere)
     {
@@ -111,7 +111,8 @@ internal sealed class TrapSession
     {
         _isRebaitOnCheck = isOn;
         _sentHud = "";
-        _hud.Forget();
+        _settings = null;
+        ForgetDrawn();
         _nextRefreshAt = 0;
     }
 

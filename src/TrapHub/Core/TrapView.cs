@@ -8,8 +8,8 @@ using System.Text.Json;
 
 namespace TrapHub.Core;
 
-/// <summary>The settings the window shows next to the traps: catch sounds, whether Quiet Traps owns them, and the panel key.</summary>
-public sealed record ViewSettings(IReadOnlyDictionary<SoundGroup, SoundMode> Sounds, bool SoundsElsewhere, string Key, string CheckKey = "");
+/// <summary>The settings the window shows next to the traps: catch sounds, whether Quiet Traps owns them, the keys, and whether Check traps also baits the traps it empties.</summary>
+public sealed record ViewSettings(IReadOnlyDictionary<SoundGroup, SoundMode> Sounds, bool SoundsElsewhere, string Key, string CheckKey = "", bool RebaitOnCheck = true);
 
 /// <summary>
 /// The JSON the window draws: a count of what needs the player, every trap with its catch chance and the bait a
@@ -135,6 +135,9 @@ public static class TrapView
         else json.WriteNull("catches");
 
         json.WriteBoolean("worn", IsWorn(trap, type));
+
+        if (trap.HoursToRoll is { } hours) json.WriteNumber("roll", hours);
+
         json.WriteBoolean("queued", trap.IsTakeQueued);
         json.WriteBoolean("canTake", TakeAllRoute.HasCatch(trap));
         json.WriteBoolean("canBait", isEmpty);
@@ -201,6 +204,7 @@ public static class TrapView
         json.WriteBoolean("soundsElsewhere", settings.SoundsElsewhere);
         json.WriteString("key", settings.Key);
         json.WriteString("checkKey", settings.CheckKey);
+        json.WriteBoolean("rebaitOnCheck", settings.RebaitOnCheck);
     }
 
     private static IEnumerable<(int ItemId, int Count)> Owned(IEnumerable<BaitUnit> stock) =>

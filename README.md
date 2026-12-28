@@ -7,7 +7,7 @@ Press **Check traps** in the game's Home Traps list to check every trap. It coll
 ## Features
 
 - **All traps at a glance**: every trap at home, grouped by room with your floor marked. Each one shows its state (armed, prey, no bait, full), its bait, the catches it has stored and how many catches it has left before it breaks.
-- **Find a trap fast**: show the traps that need you, the armed ones or all of them, and search by trap, room or prey. The side panel lists what needs doing (catches to collect, traps to bait, no bait left, about to break, full). Press a line to see those traps.
+- **Find a trap fast**: show the traps that need you, the armed ones or all of them, and search by trap, room or prey. The side panel lists what needs doing (catches to collect, traps to bait, no bait left, about to break, full). Press a line to see those traps. It also says when a trap can next catch something.
 - **Check all traps**: collects every catch, starting on your floor with the nearest trap, then baits every empty trap from its preset, including the ones it just emptied. **This floor only** does the same for the floor you are on. **Collect only** and **Bait only** do just one of the two. You can also handle each trap by itself.
 - **In the game's trap list**: the Home Traps list in the HUD gets three new controls. The Check traps button shows what the check will collect, bait and skip when you hover over it. The Re-bait traps button baits every trap that has no bait without collecting anything, and its tip shows the bait each room's traps get. The Re-bait box turns refilling emptied traps on or off. Each trap in the list shows its bait, its catch and the catches it has left, and a line at the top counts what needs doing, with a link to the window.
 - **Bait presets**: a preset is an ordered list of baits, so when one runs out the next one is used. Each step can keep some back, for example always keep at least 3 meat. If every step has run out, the preset can fall back to any allowed universal bait.
@@ -27,7 +27,7 @@ Trap Hub does everything Trapline does, so install only one of them.
 
 - Survival Log 1.2.24806. The mod is built for this version, and a game update can break it until the mod is updated.
 - The [BepInEx Pack for Survival Log](https://www.nexusmods.com/survivallog/mods/12), the BepInEx 6 (IL2CPP) build for the game.
-- [Exiled's Toolkit](https://github.com/AnExiledDev/SurvivalLog-ExiledToolkit) 0.38.0 or newer. Trap Hub does not load without it. The Toolkit does several things for Trap Hub:
+- [Exiled's Toolkit](https://github.com/AnExiledDev/SurvivalLog-ExiledToolkit) 0.51.0 or newer. Trap Hub does not load without it. The Toolkit does several things for Trap Hub:
   - It turns off Trap Hub's keys while you type.
   - It shows Trap Hub's messages as toasts while the window is closed.
   - It applies settings you change on the Mod Manager's Mods screen without a restart.
@@ -56,9 +56,9 @@ Settings live in `BepInEx\config\com.dev.survivallog.traphub.cfg`, created the f
 
 Built against BepInEx `6.0.0-be.788`.
 
-Check `BepInEx\LogOutput.log` for `===== Trap Hub 0.6.17 started`, followed by lines starting with `hooked`. A line starting with `could not hook` means part of the mod does not work on this game version.
+Check `BepInEx\LogOutput.log` for `===== Trap Hub 0.7.0 started`, followed by lines starting with `hooked`. A line starting with `could not hook` means part of the mod does not work on this game version.
 
-The mod's text follows the game's language: English, Chinese, Korean, Japanese, Russian or French. Korean, Japanese, Russian and French are machine translations and need Exiled's Toolkit 0.47.0 or later. The game has no French pack, so to get French, pick it in the Toolkit's `Language` setting.
+The mod's text follows the game's language: English, Chinese, Korean, Japanese, Russian or French. Korean, Japanese, Russian and French are machine translations. The game has no French pack, so to get French, pick it in the Toolkit's `Language` setting.
 
 ## Known issues
 
