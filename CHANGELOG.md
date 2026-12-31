@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1
+
+- Now in Spanish too. This is a machine translation. For Spanish you need Exiled's Toolkit 0.53.1 or later.
+
 ## 0.7.0
 
 - The window has a new look, the same as Cooking Hub and Crafting Hub. The jobs waiting for you are on the left, your traps are in the middle grouped by room, and the trap you pick is on the right.
