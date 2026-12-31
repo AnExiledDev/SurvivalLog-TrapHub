@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.2
+
+- Works with the trap spots Lighthouse Home adds at the lighthouse. After you switched saves, those traps could show on the wrong floor with no room.
+
 ## 0.7.1
 
 - Now in Spanish too. This is a machine translation. For Spanish you need Exiled's Toolkit 0.53.1 or later.

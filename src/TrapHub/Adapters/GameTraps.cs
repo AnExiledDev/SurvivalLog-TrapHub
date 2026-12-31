@@ -35,12 +35,12 @@ internal sealed class GameTraps : ITrapGame
 
     private Task<(IconIndex Icons, string Note)>? _iconScan;
     private IconIndex? _icons;
-    private (IntPtr Config, bool IsChinese) _catalogKey;
+    private (IntPtr Config, bool IsChinese, int Spots) _catalogKey;
     private TrapCatalog? _catalog;
     private Dictionary<string, (int Map, int Room)> _slots = new();
 
     private SlicedJob? _build;
-    private (IntPtr Config, bool IsChinese) _buildKey;
+    private (IntPtr Config, bool IsChinese, int Spots) _buildKey;
     private TrapManager? _buildTraps;
     private TrapCatalog? _built;
     private Dictionary<string, (int Map, int Room)> _builtSlots = new();
@@ -377,12 +377,13 @@ internal sealed class GameTraps : ITrapGame
     }
 
     /// <summary>
-    /// The tables only change with the language, so the catalog is built once per game and language. Building it asks
-    /// the game about every bait and prey, so it is read a slice per frame; null until it is all read.
+    /// The catalog is built once per game and language, and again when the number of trap spots changes (a mod can add
+    /// spots for one home and take them out for the next save). Building it asks the game about every bait and prey, so
+    /// it is read a slice per frame; null until it is all read.
     /// </summary>
     private TrapCatalog? Catalog(ConfigManager config, TrapManager traps, bool isChinese)
     {
-        var key = (config.Pointer, isChinese);
+        var key = (config.Pointer, isChinese, config._Config_TrapSlot_Dict?.Count ?? 0);
 
         if (_catalog != null && _catalogKey == key) return _catalog;
 
