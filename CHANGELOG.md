@@ -2,7 +2,7 @@
 
 ## 0.7.2
 
-- Works with the trap spots Lighthouse Home adds at the lighthouse. After you switched saves, those traps could show on the wrong floor with no room.
+- Works with the trap spots Home Picker adds at the lighthouse. After you switched saves, those traps could show on the wrong floor with no room.
 
 ## 0.7.1
 
